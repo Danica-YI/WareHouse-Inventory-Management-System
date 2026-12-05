@@ -247,6 +247,10 @@ button, input, select, textarea { font-family: inherit; }
 .panel-foot { display: flex; gap: 8px; padding: 16px 0 0; border-top: 1px solid var(--line); }
 .panel + .panel { margin-top: 32px; }
 
+/* side-by-side sections; wraps to one column on narrow screens */
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; align-items: start; }
+.columns > .panel { margin-top: 0; }
+
 /* stat row: big signage numbers between rules */
 .stats {
   display: grid;

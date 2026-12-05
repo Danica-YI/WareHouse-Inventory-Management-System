@@ -4,14 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import API from '../service/api';
 import { AppShell, StatusBadge } from './layout';
 
-// Two columns on desktop, one column on mobile (auto-fit wraps).
-const gridStyle = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: 16,
-    alignItems: 'start',
-};
-
 const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
 // Submit adjustment form. Defined outside the page so its inputs keep focus while typing.
@@ -413,7 +405,7 @@ function Adjustments() {
             {!selectedStock && success && <p className="notice notice-ok" role="status">{success}</p>}
 
             {user?.role === 'staff' ? (
-                <div style={gridStyle}>
+                <div className="columns">
                     {selectedStock ? (
                         <SubmitAdjustmentForm
                             selectedStock={selectedStock}
@@ -428,7 +420,7 @@ function Adjustments() {
                     {myRequests}
                 </div>
             ) : (
-                <div style={gridStyle}>
+                <div className="columns">
                     {pendingList}
                     {historyList}
                 </div>
