@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams} from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import {useAuth} from '../context/AuthContext';
 import API from '../service/api';
+import { AppShell, StatusBadge } from './layout';
 
+// Result rows are real buttons, so reset the browser button look and keep the list-row border.
 function SearchResults(){
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -30,118 +33,121 @@ function SearchResults(){
             console.error('Search fetch failed:', err);
         } finally {
             setLoading(false);
-    }
-  };
-  fetchAll();
-}, [query]);
-  
-const q = query.toLowerCase();
+        }
+      };
+      fetchAll();
+    }, [query]);
 
-const matchedStocks = q
-    ? stocks.filter(s =>
-        s.name?.toLowerCase().includes(q) ||
-        s.sku?.toLowerCase().includes(q))
-    : [];
+    const q = query.toLowerCase();
 
-const matchedOrders = q
-     ? orders.filter(o =>
-        o.orderNumber?.toLowerCase().includes(q) ||
-        o.supplier?.name?.toLowerCase().includes(q))
-    : [];
+    const matchedStocks = q
+        ? stocks.filter(s =>
+            s.name?.toLowerCase().includes(q) ||
+            s.sku?.toLowerCase().includes(q))
+        : [];
 
-const matchedSuppliers = q
-    ? suppliers.filter(s =>
-        s.name?.toLowerCase().includes(q) ||
-        s.contactEmail?.toLowerCase().includes(q))
-    : [];
+    const matchedOrders = q
+        ? orders.filter(o =>
+            o.orderNumber?.toLowerCase().includes(q) ||
+            o.supplier?.name?.toLowerCase().includes(q))
+        : [];
 
-const totalResults = matchedStocks.length + matchedOrders.length + matchedSuppliers.length;
+    const matchedSuppliers = q
+        ? suppliers.filter(s =>
+            s.name?.toLowerCase().includes(q) ||
+            s.contactEmail?.toLowerCase().includes(q))
+        : [];
 
- const ResultCard = ({ title, subtitle, onClick }) => (
-        <div onClick={onClick} style={{
-            backgroundColor: 'white', borderRadius: '12px',
-            padding: '16px 20px', marginBottom: '12px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)', cursor: 'pointer',
-        }}>
-            <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '15px' }}>{title}</p>
-            <p style={{ margin: 0, fontSize: '13px', color: '#888' }}>{subtitle}</p>
-        </div>
+    const totalResults = matchedStocks.length + matchedOrders.length + matchedSuppliers.length;
+
+    const ResultRow = ({ title, subtitle, status, onClick }) => (
+        <button type="button" className="list-row" onClick={onClick}>
+            <span className="list-row-top">
+                <span className="list-row-title">{title}</span>
+                {status && <StatusBadge status={status} />}
+            </span>
+            <span className="list-row-meta" style={{ display: 'block' }}>{subtitle}</span>
+        </button>
     );
 
     const Section = ({ label, children }) => (
-        <div style={{ marginBottom: '28px' }}>
-            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '14px', color: '#888' }}>{label}</p>
+        <section className="panel section">
+            <div className="panel-head"><h2>{label}</h2></div>
             {children}
-        </div>
+        </section>
     );
 
     return (
-        <div style={{ minHeight: '100vh', backgroundColor: '#f5f5f5', padding: '32px' }}>
-            <div style={{ maxWidth: '700px', margin: '0 auto' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-                    <button onClick={() => navigate('/dashboard')} style={{
-                        background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', color: '#444',
-                    }}>←</button>
-                    <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 'bold' }}>Search Results</h1>
+        <AppShell activePath="/search">
+            <div className="page-head">
+                <div>
+                    <h1>Search results</h1>
+                    <p>{query ? `Results for "${query}"` : 'Enter a search term'}</p>
                 </div>
-                <p style={{ margin: '0 0 24px 36px', color: '#888', fontSize: '14px' }}>
-                    {query ? <>Results for "<strong>{query}</strong>"</> : 'Enter a search term'}
-                </p>
-
-                {loading ? (
-                    <p style={{ color: '#888' }}>Searching...</p>
-                ) : !query ? (
-                    <p style={{ color: '#888' }}>Type something in the search bar to search.</p>
-                ) : totalResults === 0 ? (
-                    <div style={{
-                        backgroundColor: 'white', borderRadius: '12px',
-                        padding: '40px', textAlign: 'center', color: '#888',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                    }}>No results found for "{query}"</div>
-                ) : (
-                    <>
-                        {matchedStocks.length > 0 && (
-                            <Section label={`Products (${matchedStocks.length})`}>
-                                {matchedStocks.map(s => (
-                                    <ResultCard
-                                        key={s._id}
-                                        title={s.name}
-                                        subtitle={`SKU: ${s.sku} • Qty: ${s.quantity}`}
-                                        onClick={() => navigate(`/stocks?q=${encodeURIComponent(s.name)}`)}
-                                    />
-                                ))}
-                            </Section>
-                        )}
-
-                        {matchedOrders.length > 0 && (
-                            <Section label={`Orders (${matchedOrders.length})`}>
-                                {matchedOrders.map(o => (
-                                    <ResultCard
-                                        key={o._id}
-                                        title={o.orderNumber}
-                                        subtitle={`Supplier: ${o.supplier?.name || '-'} • ${o.status}`}
-                                        onClick={() => navigate(`/orders?openId=${o._id}`)}
-                                    />
-                                ))}
-                            </Section>
-                        )}
-
-                        {user?.role === 'admin' && matchedSuppliers.length > 0 && (   // confirm admin or staff
-                            <Section label={`Suppliers (${matchedSuppliers.length})`}>
-                                {matchedSuppliers.map(s => (
-                                    <ResultCard
-                                        key={s._id}
-                                        title={s.name}
-                                        subtitle={s.contactEmail || ''}
-                                        onClick={() => navigate(`/suppliers?q=${encodeURIComponent(s.name)}`)}
-                                    />
-                                ))}
-                            </Section>
-                        )}
-                    </>
-                )}
+                <div className="toolbar">
+                    <button type="button" className="btn btn-secondary" onClick={() => navigate('/dashboard')}>
+                        <ArrowLeft size={14} aria-hidden="true" />
+                        Back to overview
+                    </button>
+                </div>
             </div>
-        </div>
+
+            {loading ? (
+                <div className="panel">
+                    <p className="empty">Searching…</p>
+                </div>
+            ) : !query ? (
+                <div className="panel">
+                    <p className="empty">Type something in the search bar to search.</p>
+                </div>
+            ) : totalResults === 0 ? (
+                <div className="panel">
+                    <p className="empty">{`No results found for "${query}"`}</p>
+                </div>
+            ) : (
+                <>
+                    {matchedStocks.length > 0 && (
+                        <Section label={`Products (${matchedStocks.length})`}>
+                            {matchedStocks.map(s => (
+                                <ResultRow
+                                    key={s._id}
+                                    title={s.name}
+                                    subtitle={`SKU: ${s.sku}, qty: ${s.quantity}`}
+                                    onClick={() => navigate(`/stocks?q=${encodeURIComponent(s.name)}`)}
+                                />
+                            ))}
+                        </Section>
+                    )}
+
+                    {matchedOrders.length > 0 && (
+                        <Section label={`Orders (${matchedOrders.length})`}>
+                            {matchedOrders.map(o => (
+                                <ResultRow
+                                    key={o._id}
+                                    title={o.orderNumber}
+                                    status={o.status}
+                                    subtitle={`Supplier: ${o.supplier?.name || '-'}`}
+                                    onClick={() => navigate(`/orders?openId=${o._id}`)}
+                                />
+                            ))}
+                        </Section>
+                    )}
+
+                    {user?.role === 'admin' && matchedSuppliers.length > 0 && (   // confirm admin or staff
+                        <Section label={`Suppliers (${matchedSuppliers.length})`}>
+                            {matchedSuppliers.map(s => (
+                                <ResultRow
+                                    key={s._id}
+                                    title={s.name}
+                                    subtitle={s.contactEmail || ''}
+                                    onClick={() => navigate(`/suppliers?q=${encodeURIComponent(s.name)}`)}
+                                />
+                            ))}
+                        </Section>
+                    )}
+                </>
+            )}
+        </AppShell>
     );
 }
 

@@ -1,130 +1,114 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 import API from '../service/api';
-import { MobileBottomNav, DesktopSidebar } from '../pages/layout';
+import { AppShell } from './layout';
 
-
-const labelStyle = {
-    fontSize: '14px', color: '#666',
-    display: 'block', marginBottom: '6px', textAlign: 'left',
-};
-
-const inputStyle = {
-    width: '100%', padding: '12px',
-    border: '1.5px solid #ECBC76', borderRadius: '8px',
-    fontSize: '14px', boxSizing: 'border-box', outline: 'none',
-};
-
-// Supplier Form 
+// Supplier form
 const SupplierForm = ({ formData, setFormData, handleSubmit, editingSupplier, setShowForm, setEditingSupplier, error }) => (
-    <div style={{
-        backgroundColor: 'white', borderRadius: '16px',
-        padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', marginBottom: '20px',
-    }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-            <button onClick={() => { setShowForm(false); setEditingSupplier(null); }} style={{
-                background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', color: '#444',
-            }}>←</button>
-            <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 'bold' }}>
-                {editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
-            </h2>
+    <section className="panel section">
+        <div className="panel-head">
+            <h2>{editingSupplier ? 'Edit supplier' : 'Add supplier'}</h2>
         </div>
 
-        {error && <p style={{ color: 'red', fontSize: '14px', marginBottom: '16px' }}>{error}</p>}
-
         <form onSubmit={handleSubmit}>
-            {/* Company Name */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Company Name</label>
-                <input
-                    type="text"
-                    placeholder="Enter company name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                    style={inputStyle}
-                />
-            </div>
+            <div className="panel-body">
+                {error && <p className="notice notice-error" role="alert">{error}</p>}
 
-            {/* Location + Phone */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                <div>
-                    <label style={labelStyle}>Location</label>
-                    <input
-                        type="text"
-                        placeholder="Enter location"
-                        value={formData.address}
-                        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                        style={inputStyle}
-                    />
+                <div className="form-grid">
+                    <div className="field full">
+                        <label htmlFor="supplier-name">Company name</label>
+                        <input
+                            id="supplier-name"
+                            type="text"
+                            placeholder="Enter company name"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <div className="field">
+                        <label htmlFor="supplier-address">Location</label>
+                        <input
+                            id="supplier-address"
+                            type="text"
+                            placeholder="Enter location"
+                            value={formData.address}
+                            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="field">
+                        <label htmlFor="supplier-phone">Phone number</label>
+                        <input
+                            id="supplier-phone"
+                            type="text"
+                            placeholder="Enter phone number"
+                            value={formData.phone}
+                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="field">
+                        <label htmlFor="supplier-contact">Contact person</label>
+                        <input
+                            id="supplier-contact"
+                            type="text"
+                            placeholder="Enter contact person name"
+                            value={formData.contactPerson}
+                            onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="field">
+                        <label htmlFor="supplier-email">Email address</label>
+                        <input
+                            id="supplier-email"
+                            type="email"
+                            placeholder="Enter email address"
+                            value={formData.contactEmail}
+                            onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                            required
+                        />
+                    </div>
+
+                    <div className="field full">
+                        <label htmlFor="supplier-categories">Product categories (comma separated)</label>
+                        <input
+                            id="supplier-categories"
+                            type="text"
+                            placeholder="e.g. Electronics, Furniture, Food"
+                            value={formData.categories}
+                            onChange={(e) => setFormData({ ...formData, categories: e.target.value })}
+                        />
+                    </div>
                 </div>
-                <div>
-                    <label style={labelStyle}>Phone Number</label>
-                    <input
-                        type="text"
-                        placeholder="Enter phone number"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        style={inputStyle}
-                    />
-                </div>
             </div>
 
-            {/* Contact Person */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Contact Person</label>
-                <input
-                    type="text"
-                    placeholder="Enter contact person name"
-                    value={formData.contactPerson}
-                    onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                    style={inputStyle}
-                />
+            <div className="panel-foot">
+                <button type="submit" className="btn">
+                    {editingSupplier ? 'Save changes' : 'Save supplier'}
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => { setShowForm(false); setEditingSupplier(null); }}
+                >
+                    Cancel
+                </button>
             </div>
-
-            {/* Email */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Email Address</label>
-                <input
-                    type="email"
-                    placeholder="Enter email address"
-                    value={formData.contactEmail}
-                    onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                    required
-                    style={inputStyle}
-                />
-            </div>
-
-            {/* Product Categories */}
-            <div style={{ marginBottom: '24px' }}>
-                <label style={labelStyle}>Product Categories (comma separated)</label>
-                <input
-                    type="text"
-                    placeholder="e.g. Electronics, Furniture, Food"
-                    value={formData.categories}
-                    onChange={(e) => setFormData({ ...formData, categories: e.target.value })}
-                    style={inputStyle}
-                />
-            </div>
-
-            <button type="submit" style={{
-                width: '100%', padding: '14px',
-                backgroundColor: '#ECBC76', color: 'white',
-                border: 'none', borderRadius: '8px',
-                cursor: 'pointer', fontWeight: 'bold', fontSize: '16px',
-            }}>
-                {editingSupplier ? 'Update Supplier' : 'Save Supplier'}
-            </button>
         </form>
-    </div>
+    </section>
 );
 
 function Suppliers() {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
+    const isMobile = useIsMobile();
     const [searchParams] = useSearchParams();
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const [suppliers, setSuppliers] = useState([]);
     const [showForm, setShowForm] = useState(false);
     const [editingSupplier, setEditingSupplier] = useState(null);
@@ -141,16 +125,13 @@ function Suppliers() {
             return;
         }
         fetchSuppliers();
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
     const fetchSuppliers = async () => {
         try {
             const { data } = await API.get('/suppliers');
             setSuppliers(data);
-        } catch (err) {
+        } catch {
             setError('Failed to fetch suppliers');
         }
     };
@@ -175,10 +156,10 @@ function Suppliers() {
 
             if (editingSupplier) {
                 await API.put(`/suppliers/${editingSupplier._id}`, payload);
-                setSuccess('Supplier updated successfully!');
+                setSuccess('Supplier updated.');
             } else {
                 await API.post('/suppliers', payload);
-                setSuccess('Supplier added successfully!');
+                setSuccess('Supplier added.');
             }
             setShowForm(false);
             setEditingSupplier(null);
@@ -207,18 +188,13 @@ function Suppliers() {
         if (window.confirm('Are you sure you want to delete this supplier?')) {
             try {
                 await API.delete(`/suppliers/${id}`);
-                setSuccess('Supplier deleted!');
+                setSuccess('Supplier deleted.');
                 fetchSuppliers();
                 setTimeout(() => setSuccess(''), 3000);
-            } catch (err) {
+            } catch {
                 setError('Failed to delete supplier');
             }
         }
-    };
-
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
     };
 
     const filteredSuppliers = suppliers.filter(s =>
@@ -227,199 +203,117 @@ function Suppliers() {
         s.contactEmail?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const SupplierCard = ({ supplier }) => (
-        <div style={{
-            backgroundColor: 'white', borderRadius: '16px',
-            padding: '20px', marginBottom: '16px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-            borderLeft: '4px solid #ECBC76',
-        }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ flex: 1 }}>
-                    <p style={{ margin: '0 0 6px', fontWeight: 'bold', fontSize: '16px' }}>{supplier.name}</p>
-                    {supplier.contactPerson && (
-                        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                            👤 {supplier.contactPerson}
-                        </p>
-                    )}
-                    {supplier.contactEmail && (
-                        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                            ✉️ {supplier.contactEmail}
-                        </p>
-                    )}
-                    {supplier.phone && (
-                        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                            📞 {supplier.phone}
-                        </p>
-                    )}
-                    {supplier.address && (
-                        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                            📍 {supplier.address}
-                        </p>
-                    )}
-                    {supplier.categories?.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
-                            {supplier.categories.map((cat, i) => (
-                                <span key={i} style={{
-                                    backgroundColor: '#FFF8EC', color: '#ECBC76',
-                                    padding: '2px 10px', borderRadius: '20px', fontSize: '12px',
-                                }}>{cat}</span>
-                            ))}
-                        </div>
-                    )}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginLeft: '12px' }}>
-                    <button onClick={() => handleEdit(supplier)} style={{
-                        padding: '6px 14px', backgroundColor: '#FF9F1C', color: 'white',
-                        border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px',
-                    }}>Edit</button>
-                    <button onClick={() => handleDelete(supplier._id)} style={{
-                        padding: '6px 14px', backgroundColor: '#FF6B6B', color: 'white',
-                        border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px',
-                    }}>Delete</button>
-                </div>
-            </div>
-        </div>
-    );
+    // On mobile the form replaces the list, as before; on desktop it sits above the list.
+    const showList = !(isMobile && showForm);
 
-    // mobile
-    if (isMobile) {
-        return (
-            <div style={{
-                minHeight: '100vh', backgroundColor: '#ECBC76',
-                display: 'flex', justifyContent: 'center',
-                alignItems: 'flex-start', padding: '20px 0',
-            }}>
-                <div style={{
-                    width: '390px', backgroundColor: '#f5f5f5',
-                    minHeight: 'calc(100vh - 40px)', borderRadius: '40px',
-                    overflow: 'hidden', boxShadow: '0 0 30px rgba(0,0,0,0.2)',
-                    display: 'flex', flexDirection: 'column',
-                }}>
-                    <div style={{
-                        backgroundColor: 'white', padding: '16px 20px',
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    }}>
-                        <span style={{ color: '#ECBC76', fontWeight: 'bold', fontSize: '20px' }}>WIMS</span>
-                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                            {!showForm && (
-                                <span onClick={() => { setShowForm(true); resetForm(); setEditingSupplier(null); }}
-                                    style={{ fontSize: '20px', cursor: 'pointer' }}>+</span>
-                            )}
-                            <span onClick={handleLogout} style={{ fontSize: '20px', cursor: 'pointer' }}>☰</span>
-                        </div>
-                    </div>
+    // Contact details as plain text lines, only the ones that are set.
+    const contactLines = (s) => [s.contactPerson, s.contactEmail, s.phone, s.address].filter(Boolean);
 
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px' }}>
-                        {!showForm ? (
-                            <>
-                                <h2 style={{ margin: '0 0 16px', fontWeight: 'bold', fontSize: '22px' }}>All Suppliers</h2>
-                                <div style={{
-                                    backgroundColor: 'white', borderRadius: '20px',
-                                    padding: '10px 16px', display: 'flex',
-                                    alignItems: 'center', gap: '8px', marginBottom: '16px',
-                                    boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                                }}>
-                                    <span style={{ color: '#aaa' }}>🔍</span>
-                                    <input
-                                        placeholder="Search suppliers..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888' }}
-                                    />
-                                </div>
-
-                                {error && <p style={{ color: 'red', fontSize: '14px' }}>{error}</p>}
-                                {success && <p style={{ color: 'green', fontSize: '14px' }}>{success}</p>}
-
-                                {filteredSuppliers.length === 0 ? (
-                                    <div style={{ textAlign: 'center', color: '#888', padding: '40px 0' }}>No suppliers found</div>
-                                ) : (
-                                    filteredSuppliers.map(s => <SupplierCard key={s._id} supplier={s} />)
-                                )}
-                            </>
-                        ) : (
-                            <SupplierForm
-                                formData={formData}
-                                setFormData={setFormData}
-                                handleSubmit={handleSubmit}
-                                editingSupplier={editingSupplier}
-                                setShowForm={setShowForm}
-                                setEditingSupplier={setEditingSupplier}
-                                error={error}
-                            />
-                        )}
-                    </div>
-
-                    <MobileBottomNav navigate={navigate} user= {user} />
-                </div>
-            </div>
-        );
-    }
-
-    // desktop
     return (
-        <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
-            <DesktopSidebar navigate={navigate} handleLogout={handleLogout} user={user} activePath='/suppliers'/>
-            <div style={{ marginLeft: '240px', flex: 1, padding: '30px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                    <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 'bold' }}>All Suppliers</h1>
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                        <div style={{
-                            backgroundColor: 'white', borderRadius: '20px',
-                            padding: '10px 16px', display: 'flex',
-                            alignItems: 'center', gap: '8px',
-                            boxShadow: '0 1px 4px rgba(0,0,0,0.08)', width: '250px',
-                        }}>
-                           
+        <AppShell activePath="/suppliers">
+            <div className="page-head">
+                <div>
+                    <h1>Suppliers</h1>
+                </div>
+                {showList && (
+                    <div className="toolbar">
+                        <div className="search">
+                            <Search size={16} aria-hidden="true" />
                             <input
-                                placeholder="Search suppliers..."
+                                placeholder="Search suppliers"
+                                aria-label="Search suppliers"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888' }}
                             />
                         </div>
-                        <button onClick={() => { setShowForm(!showForm); resetForm(); setEditingSupplier(null); }} style={{
-                            padding: '10px 20px', backgroundColor: '#ECBC76',
-                            color: 'white', border: 'none', borderRadius: '8px',
-                            cursor: 'pointer', fontWeight: 'bold', fontSize: '14px',
-                        }}>+ Add Supplier</button>
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={() => { setShowForm(!showForm); resetForm(); setEditingSupplier(null); }}
+                        >
+                            Add supplier
+                        </button>
                     </div>
-                </div>
-
-                {error && <p style={{ color: 'red' }}>{error}</p>}
-                {success && <p style={{ color: 'green' }}>{success}</p>}
-
-                {showForm && (
-                    <SupplierForm
-                        formData={formData}
-                        setFormData={setFormData}
-                        handleSubmit={handleSubmit}
-                        editingSupplier={editingSupplier}
-                        setShowForm={setShowForm}
-                        setEditingSupplier={setEditingSupplier}
-                        error={error}
-                    />
                 )}
-
-                {/* Supplier Grid */}
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
-                    gap: '20px',
-                }}>
-                    {filteredSuppliers.length === 0 ? (
-                        <div style={{
-                            backgroundColor: 'white', borderRadius: '16px',
-                            padding: '40px', textAlign: 'center', color: '#888',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        }}>No suppliers found</div>
-                    ) : (
-                        filteredSuppliers.map(s => <SupplierCard key={s._id} supplier={s} />)
-                    )}
-                </div>
             </div>
-        </div>
+
+            {error && !showForm && <p className="notice notice-error" role="alert">{error}</p>}
+            {success && <p className="notice notice-ok" role="status">{success}</p>}
+
+            {showForm && (
+                <SupplierForm
+                    formData={formData}
+                    setFormData={setFormData}
+                    handleSubmit={handleSubmit}
+                    editingSupplier={editingSupplier}
+                    setShowForm={setShowForm}
+                    setEditingSupplier={setEditingSupplier}
+                    error={error}
+                />
+            )}
+
+            {showList && (
+                filteredSuppliers.length === 0 ? (
+                    <section className="panel">
+                        <p className="empty">No suppliers found.</p>
+                    </section>
+                ) : isMobile ? (
+                    <section className="panel">
+                        {filteredSuppliers.map(s => (
+                            <div key={s._id} className="list-row">
+                                <div className="list-row-top">
+                                    <span className="list-row-title">{s.name}</span>
+                                    <span className="tag-list">
+                                        {s.categories?.map(c => <span key={c} className="badge">{c}</span>)}
+                                    </span>
+                                </div>
+                                <p className="list-row-meta">
+                                    {s.contactPerson}
+                                    {s.contactPerson && s.phone && ', '}
+                                    {s.phone && <a href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a>}
+                                </p>
+                                {s.contactEmail && <p className="list-row-meta"><a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></p>}
+                                {s.address && <p className="list-row-meta">{s.address}</p>}
+                                <div className="list-row-actions">
+                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEdit(s)}>Edit</button>
+                                    <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(s._id)}>Delete</button>
+                                </div>
+                            </div>
+                        ))}
+                    </section>
+                ) : (
+                    <div className="panel table-wrap">
+                        <table className="table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Contact</th>
+                                    <th>Categories</th>
+                                    <th className="r">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredSuppliers.map(s => (
+                                    <tr key={s._id}>
+                                        <td>{s.name}</td>
+                                        <td>
+                                            {contactLines(s).map((line, i) => (
+                                                <div key={i}>{line}</div>
+                                            ))}
+                                        </td>
+                                        <td className="muted">{s.categories?.join(', ')}</td>
+                                        <td className="actions">
+                                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEdit(s)}>Edit</button>
+                                            <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(s._id)}>Delete</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )
+            )}
+        </AppShell>
     );
 }
 

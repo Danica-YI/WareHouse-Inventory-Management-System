@@ -1,73 +1,52 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import API from '../service/api';
-import { DesktopSidebar, MobileBottomNav } from '../pages/layout';
+import { money } from '../utils/money';
+import { AppShell } from './layout';
 
 
 // Stock Form
 const StockForm = ({ formData, setFormData, handleSubmit, editingStock, setShowForm, setEditingStock }) => (
-    <form onSubmit={handleSubmit} style={{
-        backgroundColor: 'white',
-        borderRadius: '16px',
-        padding: '24px',
-        marginBottom: '20px',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-    }}>
-        <h3 style={{ margin: '0 0 20px', color: '#222' }}>
-            {editingStock ? 'Edit Stock' : 'Add New Stock'}
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            {[
-                { field: 'name', label: 'Product Name', type: 'text', required: true },
-                { field: 'sku', label: 'SKU', type: 'text', required: true },
-                { field: 'category', label: 'Category', type: 'text', required: true },
-                { field: 'quantity', label: 'Quantity', type: 'number', required: true },
-                { field: 'unit', label: 'Unit', type: 'text', required: true },
-                { field: 'price', label: 'Price ($)', type: 'number', required: true },
-                { field: 'lowStockThreshold', label: 'Low Stock Threshold', type: 'number', required: true },
-                { field: 'description', label: 'Description', type: 'text', required: false },
-            ].map(({ field, label, type, required }) => (
-                <div key={field}>
-                    <label style={{ fontSize: '13px', color: '#666', display: 'block', marginBottom: '6px' }}>{label}</label>
-                    <input
-                        type={type}
-                        value={formData[field]}
-                        onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
-                        required={required}
-                        style={{
-                            width: '100%',
-                            padding: '10px',
-                            border: '1.5px solid #ddd',
-                            borderRadius: '8px',
-                            fontSize: '14px',
-                            boxSizing: 'border-box',
-                            outline: 'none',
-                        }}
-                    />
-                </div>
-            ))}
+    <form className="panel" onSubmit={handleSubmit} aria-labelledby="stock-form-title">
+        <div className="panel-head">
+            <h2 id="stock-form-title">{editingStock ? 'Edit stock' : 'New stock'}</h2>
         </div>
-        <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-            <button type="submit" style={{
-                padding: '10px 24px',
-                backgroundColor: '#ECBC76',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontWeight: 'bold',
-            }}>
-                {editingStock ? 'Update' : 'Add Stock'}
+        <div className="panel-body">
+            <div className="form-grid">
+                {[
+                    { field: 'name', label: 'Product name', type: 'text', required: true },
+                    { field: 'sku', label: 'SKU', type: 'text', required: true },
+                    { field: 'category', label: 'Category', type: 'text', required: true },
+                    { field: 'quantity', label: 'Quantity', type: 'number', required: true },
+                    { field: 'unit', label: 'Unit', type: 'text', required: true },
+                    { field: 'price', label: 'Price ($)', type: 'number', required: true },
+                    { field: 'lowStockThreshold', label: 'Low stock threshold', type: 'number', required: true },
+                    { field: 'description', label: 'Description', type: 'text', required: false, full: true },
+                ].map(({ field, label, type, required, full }) => (
+                    <div key={field} className={`field${full ? ' full' : ''}`}>
+                        <label htmlFor={`stock-${field}`}>{label}</label>
+                        <input
+                            id={`stock-${field}`}
+                            type={type}
+                            value={formData[field]}
+                            onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
+                            required={required}
+                        />
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div className="panel-foot">
+            <button type="submit" className="btn">
+                {editingStock ? 'Save changes' : 'Add stock'}
             </button>
-            <button type="button" onClick={() => { setShowForm(false); setEditingStock(null); }} style={{
-                padding: '10px 24px',
-                backgroundColor: '#f5f5f5',
-                color: '#444',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-            }}>
+            <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => { setShowForm(false); setEditingStock(null); }}
+            >
                 Cancel
             </button>
         </div>
@@ -75,10 +54,9 @@ const StockForm = ({ formData, setFormData, handleSubmit, editingStock, setShowF
 );
 
 function Stocks() {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const [stocks, setStocks] = useState([]);
     const [showForm, setShowForm] = useState(false);
     const [editingStock, setEditingStock] = useState(null);
@@ -88,21 +66,18 @@ function Stocks() {
         name: '', sku: '', category: '', quantity: '', unit: '', price: '', lowStockThreshold: '', description: ''
     });
 
-    useEffect(() => {
-        fetchStocks();
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
     const fetchStocks = async () => {
         try {
             const { data } = await API.get('/stocks');
             setStocks(data);
-        } catch (err) {
+        } catch {
             setError('Failed to fetch stocks');
         }
     };
+
+    useEffect(() => {
+        fetchStocks();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -141,15 +116,10 @@ function Stocks() {
             try {
                 await API.delete(`/stocks/${id}`);
                 fetchStocks();
-            } catch (err) {
+            } catch {
                 setError('Failed to delete stock');
             }
         }
-    };
-
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
     };
 
     const filteredStocks = stocks.filter(stock =>
@@ -158,226 +128,49 @@ function Stocks() {
         stock.category?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // mobile
-    if (isMobile) {
-        return (
-            <div style={{
-                minHeight: '100vh',
-                backgroundColor: '#ECBC76',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'flex-start',
-                padding: '20px 0',
-            }}>
-                <div style={{
-                    width: '390px',
-                    backgroundColor: '#f5f5f5',
-                    minHeight: 'calc(100vh - 40px)',
-                    borderRadius: '40px',
-                    overflow: 'hidden',
-                    boxShadow: '0 0 30px rgba(0,0,0,0.2)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }}>
-                    <div style={{
-                        backgroundColor: 'white',
-                        padding: '16px 20px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                    }}>
-                        <span style={{ color: '#ECBC76', fontWeight: 'bold', fontSize: '20px' }}>WIMS</span>
-                        <span onClick={handleLogout} style={{ fontSize: '20px', cursor: 'pointer' }}>☰</span>
-                    </div>
-
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px' }}>
-                        <h2 style={{ margin: '0 0 16px', fontWeight: 'bold', fontSize: '22px' }}>Stock Dashboard</h2>
-
-                        <div style={{
-                            backgroundColor: 'white',
-                            borderRadius: '20px',
-                            padding: '10px 16px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            marginBottom: '20px',
-                            boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                        }}>
-                            <span style={{ color: '#aaa' }}>🔍</span>
-                            <input
-                                placeholder="Search by Product ID"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888' }}
-                            />
-                        </div>
-
-                        <div onClick={() => navigate('/Inbound')} style={{
-                            backgroundColor: 'white',
-                            borderRadius: '16px',
-                            padding: '20px',
-                            marginBottom: '16px',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                            cursor: 'pointer',
-                        }}>
-                            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '16px' }}>Inbound Order</p>
-                            <div style={{
-                                width: '36px', height: '36px', borderRadius: '50%',
-                                backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                                justifyContent: 'center', color: 'white', fontSize: '18px',
-                            }}>→</div>
-                        </div>
-
-                        <div onClick={() => navigate('/Outbound')} style={{
-                            backgroundColor: 'white',
-                            borderRadius: '16px',
-                            padding: '20px',
-                            marginBottom: '16px',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                            cursor: 'pointer',
-                        }}>
-                            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '16px' }}>Outbound Order</p>
-                            <div style={{
-                                width: '36px', height: '36px', borderRadius: '50%',
-                                backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                                justifyContent: 'center', color: 'white', fontSize: '18px',
-                            }}>→</div>
-                        </div>
-
-                        {filteredStocks.map((stock) => (
-                            <div key={stock._id} style={{
-                                backgroundColor: 'white',
-                                borderRadius: '16px',
-                                padding: '16px',
-                                marginBottom: '12px',
-                                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                                borderLeft: `4px solid ${stock.quantity <= stock.lowStockThreshold ? '#FF6B6B' : '#ECBC76'}`,
-                            }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <p style={{ margin: 0, fontWeight: 'bold', fontSize: '14px' }}>{stock.name}</p>
-                                        <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#888' }}>{stock.sku} • {stock.category}</p>
-                                        <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#888' }}>Qty: {stock.quantity} {stock.unit}</p>
-                                    </div>
-                                    <div style={{ textAlign: 'right' }}>
-                                        <p style={{ margin: 0, fontWeight: 'bold', color: '#ECBC76' }}>${stock.price}</p>
-                                        {stock.quantity <= stock.lowStockThreshold && (
-                                            <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#FF6B6B' }}>⚠️ Low Stock</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <MobileBottomNav navigate={navigate} user={user} />
-                </div>
-            </div>
-        );
-    }
-
-    // desktop
-
     return (
-        <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
-            <DesktopSidebar navigate={navigate} handleLogout={handleLogout} user={user} activePath= '/stocks' />
-
-            <div style={{ marginLeft: '240px', flex: 1, padding: '30px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                    <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 'bold' }}>Stock Management</h1>
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                        <div style={{
-                            backgroundColor: 'white',
-                            borderRadius: '20px',
-                            padding: '10px 16px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                            width: '250px',
-                        }}>
-                           
-                            <input
-                                placeholder="Search stocks..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888' }}
-                            />
-                        </div>
-                        {user?.role === 'admin' && (
-                            <button onClick={() => {
+        <AppShell activePath="/stocks">
+            <div className="page-head">
+                <div>
+                    <h1>Stock</h1>
+                </div>
+                <div className="toolbar">
+                    <div className="search">
+                        <Search size={16} aria-hidden="true" />
+                        <input
+                            placeholder="Search stocks"
+                            aria-label="Search stocks"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <button type="button" className="btn btn-secondary" onClick={() => navigate('/Inbound')}>
+                        Inbound order
+                    </button>
+                    <button type="button" className="btn btn-secondary" onClick={() => navigate('/Outbound')}>
+                        Outbound order
+                    </button>
+                    {user?.role === 'admin' && (
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
                                 setShowForm(!showForm);
                                 setEditingStock(null);
                                 setFormData({ name: '', sku: '', category: '', quantity: '', unit: '', price: '', lowStockThreshold: '', description: '' });
-                            }} style={{
-                                padding: '10px 20px',
-                                backgroundColor: '#ECBC76',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '8px',
-                                cursor: 'pointer',
-                                fontWeight: 'bold',
-                                fontSize: '14px',
-                            }}>
-                                + Add Stock
-                            </button>
-                        )}
-                    </div>
+                            }}
+                        >
+                            <Plus size={16} aria-hidden="true" />
+                            Add stock
+                        </button>
+                    )}
                 </div>
+            </div>
 
-                {error && <p style={{ color: 'red' }}>{error}</p>}
+            {error && <p className="notice notice-error" role="alert">{error}</p>}
 
-                {/* Inbound & Outbound */}
-                <div style={{ display:'flex', gap:'20px', marginBottom: '24px' }}>
-                    <div onClick={() => navigate('/Inbound')} style ={{
-                        flex: 1,
-                        backgroundColor:'white',
-                        borderRadius:'16px',
-                        padding:'20px 24px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        cursor:'pointer',
-                        display:'flex',
-                        justifyContent:'space-between',
-                        alignItems:'center',
-                        transition:'transform 0.2s',
-                    }}
-                        onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-                        onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
-                        
-                    >
-                        <p style={{ margin: 0, fontWeight: 'bold', fontSize: '16px' }}>Inbound Order</p>
-                        <div style={{
-                            width: '36px', height: '36px', borderRadius: '50%',
-                            backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                            justifyContent: 'center', color: 'white', fontSize: '18px',
-                        }}>→</div>
-                    </div>
-                    <div onClick={() => navigate('/Outbound')} style={{
-                        flex: 1,
-                        backgroundColor: 'white',
-                        borderRadius: '16px',
-                        padding: '20px 24px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        transition: 'transform 0.2s',
-                    }}
-                        onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-                        onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
-                    >
-                        <p style={{ margin: 0, fontWeight: 'bold', fontSize: '16px' }}>Outbound Order</p>
-                        <div style={{
-                            width: '36px', height: '36px', borderRadius: '50%',
-                            backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                            justifyContent: 'center', color: 'white', fontSize: '18px',
-                        }}>→</div>
-                    </div>
-                </div>
-
-
-                {showForm && (
+            {showForm && (
+                <div className="section">
                     <StockForm
                         formData={formData}
                         setFormData={setFormData}
@@ -386,64 +179,58 @@ function Stocks() {
                         setShowForm={setShowForm}
                         setEditingStock={setEditingStock}
                     />
-                )}
+                </div>
+            )}
 
-                <div style={{ backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <div className="panel table-wrap">
+                {filteredStocks.length === 0 ? (
+                    <p className="empty">No stocks found</p>
+                ) : (
+                    <table className="table">
                         <thead>
-                            <tr style={{ backgroundColor: '#ECBC76', color: 'white' }}>
-                                {['Name', 'SKU', 'Category', 'Quantity', 'Unit', 'Price', 'Status', ...(user?.role === 'admin' ? ['Actions'] : [])].map(h => (
-                                    <th key={h} style={{ padding: '14px 16px', textAlign: 'left', fontSize: '14px', fontWeight: '600' }}>{h}</th>
-                                ))}
+                            <tr>
+                                <th>Name</th>
+                                <th className="sku">SKU</th>
+                                <th>Category</th>
+                                <th className="r">Quantity</th>
+                                <th>Unit</th>
+                                <th className="r">Price</th>
+                                <th>Status</th>
+                                {user?.role === 'admin' && <th>Actions</th>}
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredStocks.length === 0 ? (
-                                <tr>
-                                    <td colSpan={user?.role === 'admin' ? 8 : 7} style={{ padding: '40px', textAlign: 'center', color: '#888' }}>
-                                        No stocks found
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredStocks.map((stock, index) => (
-                                    <tr key={stock._id} style={{
-                                        borderBottom: '1px solid #f0f0f0',
-                                        backgroundColor: stock.quantity <= stock.lowStockThreshold ? '#FFF5F5' : index % 2 === 0 ? 'white' : '#fafafa',
-                                    }}>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', fontWeight: '500' }}>{stock.name}</td>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', color: '#666' }}>{stock.sku}</td>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', color: '#666' }}>{stock.category}</td>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', fontWeight: '600' }}>{stock.quantity}</td>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', color: '#666' }}>{stock.unit}</td>
-                                        <td style={{ padding: '14px 16px', fontSize: '14px', color: '#ECBC76', fontWeight: '600' }}>${stock.price}</td>
-                                        <td style={{ padding: '14px 16px' }}>
-                                            {stock.quantity <= stock.lowStockThreshold ? (
-                                                <span style={{ backgroundColor: '#FFE5E5', color: '#FF6B6B', padding: '4px 10px', borderRadius: '20px', fontSize: '12px' }}>⚠️ Low Stock</span>
-                                            ) : (
-                                                <span style={{ backgroundColor: '#E5F5E5', color: '#52B788', padding: '4px 10px', borderRadius: '20px', fontSize: '12px' }}>✅ OK</span>
-                                            )}
+                            {filteredStocks.map((stock) => {
+                                const isLow = stock.quantity <= stock.lowStockThreshold;
+                                return (
+                                    <tr key={stock._id} className={isLow ? 'is-low' : undefined}>
+                                        <td>{stock.name}</td>
+                                        <td className="sku"><span className="bin">{stock.sku}</span></td>
+                                        <td className="muted">{stock.category}</td>
+                                        <td className={`r num${isLow ? ' qty-low' : ''}`}>{stock.quantity}</td>
+                                        <td className="muted">{stock.unit}</td>
+                                        <td className="r num">{money(stock.price)}</td>
+                                        <td>
+                                            {isLow && <span className="badge badge-low">Low</span>}
                                         </td>
                                         {user?.role === 'admin' && (
-                                            <td style={{ padding: '14px 16px' }}>
-                                                <button onClick={() => handleEdit(stock)} style={{
-                                                    marginRight: '8px', padding: '6px 14px',
-                                                    backgroundColor: '#FF9F1C', color: 'white',
-                                                    border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px',
-                                                }}>Edit</button>
-                                                <button onClick={() => handleDelete(stock._id)} style={{
-                                                    padding: '6px 14px', backgroundColor: '#FF6B6B',
-                                                    color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px',
-                                                }}>Delete</button>
+                                            <td className="actions">
+                                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEdit(stock)}>
+                                                    Edit
+                                                </button>
+                                                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(stock._id)}>
+                                                    Delete
+                                                </button>
                                             </td>
                                         )}
                                     </tr>
-                                ))
-                            )}
+                                );
+                            })}
                         </tbody>
                     </table>
-                </div>
+                )}
             </div>
-        </div>
+        </AppShell>
     );
 }
 
