@@ -271,6 +271,11 @@ button, input, select, textarea { font-family: inherit; }
 .table td.actions { text-align: right; white-space: nowrap; }
 .table td.actions .btn + .btn { margin-left: 6px; }
 .table td.actions .toolbar { flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
+/* row actions read as plain text buttons, no fill */
+.table td.actions .btn-secondary, .table td.actions .btn-danger,
+.list-row-actions .btn-secondary, .list-row-actions .btn-danger { background: none; padding: 0 8px; }
+.table td.actions .btn-secondary:hover, .table td.actions .btn-danger:hover,
+.list-row-actions .btn-secondary:hover, .list-row-actions .btn-danger:hover { background: rgba(118, 118, 128, 0.1); }
 .qty-low { color: var(--low); font-weight: 600; }
 .bin { color: var(--muted); font-variant-numeric: tabular-nums; }
 
