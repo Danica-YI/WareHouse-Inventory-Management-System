@@ -1,5 +1,7 @@
 import { createElement } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
     LayoutGrid, Boxes, ClipboardList, Truck, Users, PackagePlus,
     PackageMinus, TriangleAlert, SlidersHorizontal, LogOut,
@@ -92,4 +94,44 @@ export const DesktopSidebar = ({ navigate, handleLogout, user, activePath }) => 
             </div>
         </aside>
     );
+};
+
+// Page frame for every signed-in page: sidebar on desktop, header + bottom nav on mobile.
+export const AppShell = ({ children, activePath }) => {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+    const isMobile = useIsMobile();
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
+    if (isMobile) {
+        return (
+            <div className="mobile-shell">
+                <MobileHeader user={user} handleLogout={handleLogout} />
+                <main className="mobile-main">{children}</main>
+                <MobileBottomNav navigate={navigate} user={user} />
+            </div>
+        );
+    }
+    return (
+        <div>
+            <DesktopSidebar navigate={navigate} handleLogout={handleLogout} user={user} activePath={activePath} />
+            <main className="main">{children}</main>
+        </div>
+    );
+};
+
+const badgeTone = {
+    active: 'ok', approved: 'ok', received: 'ok', resolved: 'ok', delivered: 'ok',
+    pending: 'warn', draft: '', shipped: 'info', ordered: 'info',
+    rejected: 'danger', cancelled: 'danger', suspended: 'danger',
+    ignored: '', inactive: '',
+};
+
+export const StatusBadge = ({ status, children }) => {
+    const tone = badgeTone[String(status).toLowerCase()];
+    const label = children ?? String(status || '').replace(/_/g, ' ');
+    return <span className={`badge${tone ? ` badge-${tone}` : ''}`}>{label.charAt(0).toUpperCase() + label.slice(1)}</span>;
 };

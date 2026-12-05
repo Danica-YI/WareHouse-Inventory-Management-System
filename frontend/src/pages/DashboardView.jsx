@@ -1,30 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { DesktopSidebar, MobileBottomNav, MobileHeader } from './layout';
-
-const useIsMobile = () => {
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-    useEffect(() => {
-        const onResize = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-    return isMobile;
-};
+import { AppShell } from './layout';
 
 // stats: [{ label, value, path, alert? }]; lowStock: active alerts with populated stock
 function DashboardView({ stats, lowStock, loading, error }) {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
-    const isMobile = useIsMobile();
     const [query, setQuery] = useState('');
-
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -37,8 +21,8 @@ function DashboardView({ stats, lowStock, loading, error }) {
         .sort((a, b) => (a.stock.quantity / (a.threshold || 1)) - (b.stock.quantity / (b.threshold || 1)))
         .slice(0, 8);
 
-    const content = (
-        <>
+    return (
+        <AppShell activePath="/dashboard">
             <div className="page-head">
                 <div>
                     <h1>Overview</h1>
@@ -99,24 +83,7 @@ function DashboardView({ stats, lowStock, loading, error }) {
                     </table>
                 )}
             </section>
-        </>
-    );
-
-    if (isMobile) {
-        return (
-            <div className="mobile-shell">
-                <MobileHeader user={user} handleLogout={handleLogout} />
-                <main className="mobile-main">{content}</main>
-                <MobileBottomNav navigate={navigate} user={user} />
-            </div>
-        );
-    }
-
-    return (
-        <div>
-            <DesktopSidebar navigate={navigate} handleLogout={handleLogout} user={user} activePath="/dashboard" />
-            <main className="main">{content}</main>
-        </div>
+        </AppShell>
     );
 }
 
