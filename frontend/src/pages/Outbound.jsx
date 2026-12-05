@@ -210,7 +210,6 @@ function Outbound() {
             <div className="page-head">
                 <div>
                     <h1>Outbound</h1>
-                    <p>Record sales and returns of stock leaving the warehouse.</p>
                 </div>
             </div>
 

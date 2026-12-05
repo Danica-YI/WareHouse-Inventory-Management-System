@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import API from '../service/api';
 import { AppShell, StatusBadge } from './layout';
 
-const alertTone = { active: 'danger', resolved: 'ok', ignored: '' };
+const alertTone = { active: 'low', resolved: 'ok', ignored: '' };
 import { useIsMobile } from '../hooks/useIsMobile';
 
 const FILTERS = ['active', 'resolved', 'ignored', 'all'];
@@ -131,7 +131,6 @@ function Alerts() {
             <div className="page-head">
                 <div>
                     <h1>Low stock alerts</h1>
-                    <p>Items that fell below their low-stock threshold.</p>
                 </div>
             </div>
 
@@ -205,7 +204,7 @@ function Alerts() {
                             {filteredAlerts.map((alert) => (
                                 <tr key={alert._id}>
                                     <td>{alert.stock?.name || 'Unknown'}</td>
-                                    <td className="sku">{alert.stock?.sku || 'N/A'}</td>
+                                    <td className="sku"><span className="bin">{alert.stock?.sku || 'N/A'}</span></td>
                                     <td className="r num qty-low">{alert.stock?.quantity}</td>
                                     <td className="r num">{alert.threshold}</td>
                                     <td className="r num">{alert.quantityAtAlert}</td>

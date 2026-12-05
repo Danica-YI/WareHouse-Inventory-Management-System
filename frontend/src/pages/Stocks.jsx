@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import API from '../service/api';
+import { money } from '../utils/money';
 import { AppShell } from './layout';
 
 
@@ -131,8 +132,7 @@ function Stocks() {
         <AppShell activePath="/stocks">
             <div className="page-head">
                 <div>
-                    <h1>Stock management</h1>
-                    <p>Items on hand, with those at or below their low-stock threshold marked Low.</p>
+                    <h1>Stock</h1>
                 </div>
                 <div className="toolbar">
                     <div className="search">
@@ -203,17 +203,15 @@ function Stocks() {
                             {filteredStocks.map((stock) => {
                                 const isLow = stock.quantity <= stock.lowStockThreshold;
                                 return (
-                                    <tr key={stock._id}>
+                                    <tr key={stock._id} className={isLow ? 'is-low' : undefined}>
                                         <td>{stock.name}</td>
-                                        <td className="sku">{stock.sku}</td>
+                                        <td className="sku"><span className="bin">{stock.sku}</span></td>
                                         <td className="muted">{stock.category}</td>
                                         <td className={`r num${isLow ? ' qty-low' : ''}`}>{stock.quantity}</td>
                                         <td className="muted">{stock.unit}</td>
-                                        <td className="r num">${stock.price}</td>
+                                        <td className="r num">{money(stock.price)}</td>
                                         <td>
-                                            {isLow
-                                                ? <span className="badge badge-danger">Low</span>
-                                                : <span className="badge badge-ok">OK</span>}
+                                            {isLow && <span className="badge badge-low">Low</span>}
                                         </td>
                                         {user?.role === 'admin' && (
                                             <td className="actions">

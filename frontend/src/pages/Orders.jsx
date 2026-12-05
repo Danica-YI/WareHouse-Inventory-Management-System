@@ -4,6 +4,7 @@ import { ArrowLeft, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
 import API from '../service/api';
+import { money } from '../utils/money';
 import { AppShell, StatusBadge } from './layout';
 
 const formatLongDate = (value) =>
@@ -108,7 +109,7 @@ const OrderDetail = ({ order, onBack, onUpdateStatus, onAddTracking, user }) => 
                                         <div className="muted">SKU: {item.stock?.sku}</div>
                                     </td>
                                     <td className="r num">{item.quantity}</td>
-                                    <td className="r num">${item.unitPrice}</td>
+                                    <td className="r num">{money(item.unitPrice)}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -116,7 +117,7 @@ const OrderDetail = ({ order, onBack, onUpdateStatus, onAddTracking, user }) => 
                 </div>
                 <div className="panel-foot" style={{ justifyContent: 'space-between' }}>
                     <strong>Total</strong>
-                    <strong className="num">${order.totalAmount}</strong>
+                    <strong className="num">{money(order.totalAmount)}</strong>
                 </div>
             </section>
 
@@ -635,7 +636,7 @@ function Orders() {
                                     <StatusBadge status={order.status} />
                                 </div>
                                 <p className="list-row-meta">{order.supplier?.name}</p>
-                                <p className="list-row-meta">{order.items?.length} items, ${order.totalAmount}</p>
+                                <p className="list-row-meta">{order.items?.length} items, {money(order.totalAmount)}</p>
                                 <p className="list-row-meta">
                                     {new Date(order.createdAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </p>
@@ -672,7 +673,7 @@ function Orders() {
                                         <td>{order.orderNumber}</td>
                                         <td>{order.supplier?.name}</td>
                                         <td className="r num">{order.items?.length}</td>
-                                        <td className="r num">${order.totalAmount}</td>
+                                        <td className="r num">{money(order.totalAmount)}</td>
                                         <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                                         <td><StatusBadge status={order.status} /></td>
                                         <td className="actions">

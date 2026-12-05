@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import { AppShell } from './layout';
 
 // stats: [{ label, value, path, alert? }]; lowStock: active alerts with populated stock
 function DashboardView({ stats, lowStock, loading, error }) {
-    const { user } = useAuth();
     const navigate = useNavigate();
     const [query, setQuery] = useState('');
 
@@ -26,7 +24,6 @@ function DashboardView({ stats, lowStock, loading, error }) {
             <div className="page-head">
                 <div>
                     <h1>Overview</h1>
-                    <p>Signed in as {user?.name}</p>
                 </div>
                 <form className="search" onSubmit={handleSearch} role="search">
                     <Search size={16} aria-hidden="true" />
@@ -72,9 +69,9 @@ function DashboardView({ stats, lowStock, loading, error }) {
                         </thead>
                         <tbody>
                             {rows.map(a => (
-                                <tr key={a._id}>
+                                <tr key={a._id} className="is-low">
                                     <td>{a.stock.name}</td>
-                                    <td className="sku">{a.stock.sku}</td>
+                                    <td className="sku"><span className="bin">{a.stock.sku}</span></td>
                                     <td className="r num qty-low">{a.stock.quantity}</td>
                                     <td className="r num">{a.threshold}</td>
                                 </tr>

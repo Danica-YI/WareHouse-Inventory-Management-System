@@ -54,7 +54,6 @@ function Users() {
             <div className="page-head">
                 <div>
                     <h1>Users</h1>
-                    <p>Staff and admin accounts. Admins can change roles.</p>
                 </div>
                 <div className="toolbar">
                     <div className="search">

@@ -391,11 +391,6 @@ function Adjustments() {
             <div className="page-head">
                 <div>
                     <h1>{user?.role === 'admin' ? 'Adjustment requests' : 'Stock adjustment'}</h1>
-                    <p>
-                        {user?.role === 'staff'
-                            ? 'Count stock and request changes where the count differs from the system.'
-                            : 'Approve or reject stock adjustment requests from staff.'}
-                    </p>
                 </div>
 
                 {user?.role === 'staff' && !selectedStock && (

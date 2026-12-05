@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import API from '../service/api';
+import { money } from '../utils/money';
 import { AppShell, StatusBadge } from './layout';
 
 
@@ -44,7 +45,6 @@ function Inbound() {
             <div className="page-head">
                 <div>
                     <h1>Inbound</h1>
-                    <p>Receive shipped orders and review received history.</p>
                 </div>
                 {selectedOrder && (
                     <div className="toolbar">
@@ -120,7 +120,7 @@ function Inbound() {
                                         <StatusBadge status={order.status} />
                                     </div>
                                     <p className="list-row-meta">Supplier: {order.supplier?.name}</p>
-                                    <p className="list-row-meta">{order.items?.length} items, ${order.totalAmount}</p>
+                                    <p className="list-row-meta">{order.items?.length} items, {money(order.totalAmount)}</p>
                                     <p className="list-row-meta">{new Date(order.createdAt).toLocaleDateString()}</p>
                                     <div className="list-row-actions">
                                         <button
@@ -150,7 +150,7 @@ function Inbound() {
                                         <StatusBadge status={order.status} />
                                     </div>
                                     <p className="list-row-meta">Supplier: {order.supplier?.name}</p>
-                                    <p className="list-row-meta">{order.items?.length} items, ${order.totalAmount}</p>
+                                    <p className="list-row-meta">{order.items?.length} items, {money(order.totalAmount)}</p>
                                     <p className="list-row-meta">{new Date(order.createdAt).toLocaleDateString()}</p>
                                 </div>
                             ))
