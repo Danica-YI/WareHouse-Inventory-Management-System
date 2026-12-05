@@ -1,148 +1,116 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Search, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import API from '../service/api';
-import { MobileBottomNav, DesktopSidebar } from '../pages/layout';
+import { AppShell, StatusBadge } from './layout';
 
-const inputStyle = {
-    width: '100%', padding: '12px', border: '1.5px solid #ECBC76',
-    borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', outline: 'none',
+// Two columns on desktop, one column on mobile (auto-fit wraps).
+const gridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+    gap: 16,
+    alignItems: 'start',
 };
 
-const labelStyle = {
-    fontSize: '14px', color: '#666', display: 'block',
-    marginBottom: '6px', textAlign: 'left',
-};
+const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
-// Submit Adjustment Form — 在外面定义
+// Submit adjustment form. Defined outside the page so its inputs keep focus while typing.
 const SubmitAdjustmentForm = ({ selectedStock, formData, setFormData, handleSubmit, onBack, error, success }) => {
     const difference = Number(formData.actualQty) - selectedStock.quantity;
 
     return (
-        <div style={{
-            backgroundColor: 'white', borderRadius: '16px',
-            padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-        }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-                <button onClick={onBack} style={{
-                    background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', color: '#444',
-                }}>←</button>
-                <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>Submit Adjustment Request</h2>
+        <section className="panel">
+            <div className="panel-head">
+                <h2>Submit adjustment request</h2>
+                <button type="button" className="icon-btn" onClick={onBack} aria-label="Back to stock count">
+                    <ArrowLeft size={16} aria-hidden="true" />
+                </button>
             </div>
 
-            {/* Product ID */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Product ID</label>
-                <input
-                    type="text"
-                    value={selectedStock.sku}
-                    readOnly
-                    style={{ ...inputStyle, backgroundColor: '#f9f9f9', color: '#888', border: '1.5px solid #ddd' }}
-                />
-            </div>
+            <div className="panel-body">
+                <div className="form-grid">
+                    <div className="field">
+                        <label htmlFor="adj-sku">Product ID</label>
+                        <input id="adj-sku" type="text" value={selectedStock.sku} readOnly />
+                    </div>
 
-            {/* Product Name */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Product Name</label>
-                <input
-                    type="text"
-                    value={selectedStock.name}
-                    readOnly
-                    style={{ ...inputStyle, backgroundColor: '#f9f9f9', color: '#888', border: '1.5px solid #ddd' }}
-                />
-            </div>
+                    <div className="field">
+                        <label htmlFor="adj-name">Product name</label>
+                        <input id="adj-name" type="text" value={selectedStock.name} readOnly />
+                    </div>
 
-            {/* Current System Stock */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Current System Stock</label>
-                <input
-                    type="number"
-                    value={selectedStock.quantity}
-                    readOnly
-                    style={{ ...inputStyle, backgroundColor: '#f9f9f9', color: '#888', border: '1.5px solid #ddd' }}
-                />
-            </div>
+                    <div className="field">
+                        <label htmlFor="adj-current">Current system stock</label>
+                        <input id="adj-current" type="number" value={selectedStock.quantity} readOnly />
+                    </div>
 
-            {/* Proposed New Stock */}
-            <div style={{ marginBottom: '16px' }}>
-                <label style={labelStyle}>Proposed New Stock</label>
-                <input
-                    type="number"
-                    min="0"
-                    value={formData.actualQty}
-                    onChange={(e) => setFormData({ ...formData, actualQty: e.target.value })}
-                    style={inputStyle}
-                />
-            </div>
+                    <div className="field">
+                        <label htmlFor="adj-proposed">Proposed new stock</label>
+                        <input
+                            id="adj-proposed"
+                            type="number"
+                            min="0"
+                            value={formData.actualQty}
+                            onChange={(e) => setFormData({ ...formData, actualQty: e.target.value })}
+                        />
+                    </div>
 
-            {/* Difference */}
-            {formData.actualQty !== '' && (
-                <div style={{
-                    padding: '10px 16px', borderRadius: '8px', marginBottom: '16px',
-                    backgroundColor: difference === 0 ? '#E5F5E5' : '#FFE5E5',
-                    color: difference === 0 ? '#52B788' : '#FF6B6B',
-                    fontWeight: 'bold', fontSize: '14px', textAlign: 'center',
-                }}>
-                    {difference === 0 ? 'No difference' : `Differences: ${difference > 0 ? '+' : ''}${difference} unit${Math.abs(difference) !== 1 ? 's' : ''}!`}
+                    {formData.actualQty !== '' && (
+                        <div className="field full">
+                            <p className="num">
+                                {difference === 0
+                                    ? 'No difference'
+                                    : `Difference: ${signed(difference)} unit${Math.abs(difference) !== 1 ? 's' : ''}`}
+                            </p>
+                        </div>
+                    )}
+
+                    <div className="field full">
+                        <label htmlFor="adj-reason">Reason for adjustment</label>
+                        <input
+                            id="adj-reason"
+                            type="text"
+                            placeholder="Explain the reason"
+                            value={formData.reason}
+                            onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                        />
+                    </div>
                 </div>
-            )}
 
-            {/* Reason */}
-            <div style={{ marginBottom: '24px' }}>
-                <label style={labelStyle}>Reason for Adjustment</label>
-                <input
-                    type="text"
-                    placeholder="Explain the reason..."
-                    value={formData.reason}
-                    onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                    style={inputStyle}
-                />
+                {error && <p className="notice notice-error" role="alert">{error}</p>}
+                {success && <p className="notice notice-ok" role="status">{success}</p>}
             </div>
 
-            {error && <p style={{ color: 'red', fontSize: '14px', marginBottom: '12px' }}>{error}</p>}
-            {success && <p style={{ color: 'green', fontSize: '14px', marginBottom: '12px' }}>{success}</p>}
-
-            <button onClick={handleSubmit} style={{
-                width: '100%', padding: '14px', backgroundColor: '#ECBC76', color: 'white',
-                border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px',
-                marginBottom: '10px',
-            }}>Submit</button>
-            <button onClick={onBack} style={{
-                width: '100%', padding: '14px', backgroundColor: '#222', color: 'white',
-                border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px',
-            }}>Cancel</button>
-        </div>
+            <div className="panel-foot">
+                <button type="button" className="btn" onClick={handleSubmit}>Submit request</button>
+                <button type="button" className="btn btn-secondary" onClick={onBack}>Cancel</button>
+            </div>
+        </section>
     );
 };
 
-// Reject Form — 在外面定义
+// Inline reject form, shown in place of the Approve and Reject buttons.
 const RejectForm = ({ rejectReason, setRejectReason, onConfirm, onCancel }) => (
-    <div style={{ marginTop: '12px' }}>
-        <label style={labelStyle}>Reason for Rejection</label>
-        <input
-            type="text"
-            placeholder="Explain the reason..."
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            style={inputStyle}
-        />
-        <button onClick={onConfirm} style={{
-            width: '100%', padding: '12px', backgroundColor: '#ECBC76', color: 'white',
-            border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '14px',
-            marginTop: '10px',
-        }}>Confirm</button>
-        <button onClick={onCancel} style={{
-            width: '100%', padding: '10px', backgroundColor: '#f0f0f0', color: '#444',
-            border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px',
-            marginTop: '6px',
-        }}>Cancel</button>
+    <div style={{ marginTop: 12 }}>
+        <div className="field">
+            <label htmlFor="reject-reason">Reason for rejection</label>
+            <input
+                id="reject-reason"
+                type="text"
+                placeholder="Explain the reason"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+            />
+        </div>
+        <div className="toolbar">
+            <button type="button" className="btn btn-danger" onClick={onConfirm}>Confirm rejection</button>
+            <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
+        </div>
     </div>
 );
 
 function Adjustments() {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+    const { user } = useAuth();
     const [stocks, setStocks] = useState([]);
     const [adjustments, setAdjustments] = useState([]);
     const [selectedStock, setSelectedStock] = useState(null);
@@ -154,13 +122,6 @@ function Adjustments() {
     const [success, setSuccess] = useState('');
     const [formData, setFormData] = useState({ actualQty: '', reason: '' });
 
-    useEffect(() => {
-        fetchData();
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
     const fetchData = async () => {
         try {
             const [stockRes, adjRes] = await Promise.all([
@@ -169,10 +130,14 @@ function Adjustments() {
             ]);
             setStocks(stockRes.data);
             setAdjustments(adjRes.data);
-        } catch (err) {
+        } catch {
             setError('Failed to fetch data');
         }
     };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     const handleSelectStock = (stock) => {
         setSelectedStock(stock);
@@ -198,7 +163,7 @@ function Adjustments() {
                 actual_qty: Number(formData.actualQty),
                 reason: formData.reason,
             });
-            setSuccess('Adjustment request submitted!');
+            setSuccess('Adjustment request submitted');
             setActualCounts({ ...actualCounts, [selectedStock._id]: formData.actualQty });
             fetchData();
             setTimeout(() => {
@@ -213,7 +178,7 @@ function Adjustments() {
     const handleApprove = async (adjId) => {
         try {
             await API.put(`/adjustments/${adjId}`, { status: 'approved' });
-            setSuccess('Adjustment approved!');
+            setSuccess('Adjustment approved');
             fetchData();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
@@ -225,7 +190,7 @@ function Adjustments() {
         if (!rejectReason) return setError('Please enter a reason for rejection');
         try {
             await API.put(`/adjustments/${adjId}`, { status: 'rejected', notes: rejectReason });
-            setSuccess('Adjustment rejected!');
+            setSuccess('Adjustment rejected');
             setRejectingId(null);
             setRejectReason('');
             fetchData();
@@ -235,603 +200,245 @@ function Adjustments() {
         }
     };
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
     const filteredStocks = stocks.filter(s =>
         s.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         s.sku?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const pendingAdjustments = adjustments.filter(a => a.status === 'pending');
+    const historyAdjustments = adjustments.filter(a => a.status !== 'pending');
 
-    // Staff Stock Count View
-    const StockCountView = () => (
-        <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h2 style={{ margin: 0, fontWeight: 'bold', fontSize: '22px' }}>Stock Count</h2>
+    // Staff: stock count list
+    const stockCount = (
+        <section className="panel">
+            <div className="panel-head">
+                <h2>Stock count</h2>
             </div>
 
-            {/* Search */}
-            <div style={{
-                backgroundColor: 'white', borderRadius: '20px',
-                padding: '10px 16px', display: 'flex',
-                alignItems: 'center', gap: '8px', marginBottom: '16px',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-            }}>
-                <span style={{ color: '#aaa' }}>🔍</span>
-                <input
-                    placeholder="Search by Product ID or Name"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888' }}
-                />
-            </div>
+            {filteredStocks.length === 0 ? (
+                <p className="empty">No items match the search</p>
+            ) : (
+                filteredStocks.map((stock) => {
+                    const actual = actualCounts[stock._id];
+                    const isConsistent = actual !== undefined && Number(actual) === stock.quantity;
+                    const isInconsistent = actual !== undefined && Number(actual) !== stock.quantity;
 
-            {filteredStocks.map((stock) => {
-                const actual = actualCounts[stock._id];
-                const isConsistent = actual !== undefined && Number(actual) === stock.quantity;
-                const isInconsistent = actual !== undefined && Number(actual) !== stock.quantity;
-
-                return (
-                    <div key={stock._id} style={{
-                        backgroundColor: 'white', borderRadius: '16px',
-                        padding: '16px', marginBottom: '12px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                    }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                            <div>
-                                <p style={{ margin: '0 0 2px', fontWeight: 'bold', fontSize: '14px' }}>{stock.sku}</p>
-                                <p style={{ margin: 0, fontSize: '13px', color: '#666' }}>{stock.name}</p>
-                            </div>
-                            <div style={{ textAlign: 'right' }}>
-                                <p style={{ margin: '0 0 2px', fontSize: '13px', color: '#888' }}>System Stock:</p>
-                                <p style={{ margin: 0, fontWeight: 'bold', fontSize: '14px' }}>{stock.quantity}</p>
-                            </div>
-                        </div>
-
-                        <div style={{ marginBottom: '8px' }}>
-                            <label style={{ ...labelStyle, fontSize: '13px' }}>Actual Count</label>
-                            <input
-                                type="number"
-                                min="0"
-                                placeholder={String(stock.quantity)}
-                                value={actualCounts[stock._id] || ''}
-                                onChange={(e) => setActualCounts({ ...actualCounts, [stock._id]: e.target.value })}
-                                style={{
-                                    ...inputStyle,
-                                    border: isInconsistent ? '1.5px solid #FF6B6B' : isConsistent ? '1.5px solid #52B788' : '1.5px solid #ECBC76',
-                                }}
-                            />
-                        </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            {isConsistent && (
-                                <span style={{
-                                    backgroundColor: '#E5F5E5', color: '#52B788',
-                                    padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: 'bold',
-                                }}>Consistent ✓</span>
-                            )}
-                            {isInconsistent && (
-                                <span style={{
-                                    backgroundColor: '#FFE5E5', color: '#FF6B6B',
-                                    padding: '4px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: 'bold',
-                                }}>✗ Inconsistent</span>
-                            )}
-                            {!actual && <span />}
-
-                            {isInconsistent && (
-                                <div
-                                    onClick={() => handleSelectStock(stock)}
-                                    style={{
-                                        width: '32px', height: '32px', borderRadius: '50%',
-                                        backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                                        justifyContent: 'center', color: 'white', fontSize: '16px', cursor: 'pointer',
-                                    }}>→</div>
-                            )}
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
-    );
-
-    // Admin Adjustments View
-    const AdminAdjustmentsView = () => (
-        <div>
-            <h2 style={{ margin: '0 0 16px', fontWeight: 'bold', fontSize: '22px' }}>
-                Approve Adjustment Request
-            </h2>
-
-            {pendingAdjustments.length === 0 && (
-                <div style={{
-                    backgroundColor: 'white', borderRadius: '16px',
-                    padding: '40px', textAlign: 'center', color: '#888',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)', marginBottom: '20px',
-                }}>No pending adjustment requests</div>
-            )}
-
-            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '14px', color: '#888' }}>
-                Pending Request List
-            </p>
-
-            {pendingAdjustments.map((adj) => (
-                <div key={adj._id} style={{
-                    backgroundColor: 'white', borderRadius: '16px',
-                    padding: '20px', marginBottom: '16px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                    borderLeft: '4px solid #FF9F1C',
-                }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                        <div>
-                            <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '15px' }}>
-                                {adj.stock?.sku} — {adj.stock?.name}
-                            </p>
-                            <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                Requested by: <strong>{adj.requestedBy?.name}</strong>
-                            </p>
-                            <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                Current: <strong>{adj.current_qty}</strong> → Proposed: <strong>{adj.actual_qty}</strong>
-                            </p>
-                            <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                Difference: <span style={{
-                                    color: adj.actual_qty - adj.current_qty > 0 ? '#52B788' : '#FF6B6B',
-                                    fontWeight: 'bold',
-                                }}>
-                                    {adj.actual_qty - adj.current_qty > 0 ? '+' : ''}{adj.actual_qty - adj.current_qty}
-                                </span>
-                            </p>
-                        </div>
-                        <span style={{
-                            color: '#FF9F1C', fontWeight: 'bold', fontSize: '13px',
-                            backgroundColor: '#FFF0E0', padding: '4px 10px',
-                            borderRadius: '20px', height: 'fit-content',
-                        }}>Pending</span>
-                    </div>
-
-                    <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#666' }}>
-                        Reason: {adj.reason}
-                    </p>
-
-                    {rejectingId !== adj._id ? (
-                        <div style={{ display: 'flex', gap: '10px' }}>
-                            <button onClick={() => handleApprove(adj._id)} style={{
-                                flex: 1, padding: '10px', backgroundColor: '#52B788', color: 'white',
-                                border: 'none', borderRadius: '8px', cursor: 'pointer',
-                                fontWeight: 'bold', fontSize: '14px',
-                            }}>Approve</button>
-                            <span style={{ display: 'flex', alignItems: 'center', color: '#888', fontSize: '13px' }}>or</span>
-                            <button onClick={() => { setRejectingId(adj._id); setRejectReason(''); }} style={{
-                                flex: 1, padding: '10px', backgroundColor: '#ECBC76', color: 'white',
-                                border: 'none', borderRadius: '8px', cursor: 'pointer',
-                                fontWeight: 'bold', fontSize: '14px',
-                            }}>Reject</button>
-                        </div>
-                    ) : (
-                        <RejectForm
-                            rejectReason={rejectReason}
-                            setRejectReason={setRejectReason}
-                            onConfirm={() => handleReject(adj._id)}
-                            onCancel={() => { setRejectingId(null); setRejectReason(''); }}
-                        />
-                    )}
-                </div>
-            ))}
-
-            {/* All adjustments history */}
-            {adjustments.filter(a => a.status !== 'pending').length > 0 && (
-                <div style={{ marginTop: '24px' }}>
-                    <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '14px', color: '#888' }}>History</p>
-                    {adjustments.filter(a => a.status !== 'pending').map((adj) => (
-                        <div key={adj._id} style={{
-                            backgroundColor: 'white', borderRadius: '16px',
-                            padding: '16px', marginBottom: '12px',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                            borderLeft: `4px solid ${adj.status === 'approved' ? '#52B788' : '#FF6B6B'}`,
-                            opacity: 0.8,
-                        }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    return (
+                        <div key={stock._id} className="list-row">
+                            <div className="list-row-top">
                                 <div>
-                                    <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>
-                                        {adj.stock?.sku} — {adj.stock?.name}
-                                    </p>
-                                    <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                        {adj.current_qty} → {adj.actual_qty}
-                                    </p>
-                                    <p style={{ margin: 0, fontSize: '12px', color: '#aaa' }}>
-                                        {new Date(adj.createdAt).toLocaleDateString()}
-                                    </p>
+                                    <div className="list-row-title">{stock.sku}</div>
+                                    <div className="list-row-meta">{stock.name}</div>
                                 </div>
-                                <span style={{
-                                    color: adj.status === 'approved' ? '#52B788' : '#FF6B6B',
-                                    fontWeight: 'bold', fontSize: '13px',
-                                    backgroundColor: adj.status === 'approved' ? '#E5F5E5' : '#FFE5E5',
-                                    padding: '4px 10px', borderRadius: '20px', height: 'fit-content',
-                                }}>
-                                    {adj.status?.charAt(0).toUpperCase() + adj.status?.slice(1)}
-                                </span>
+                                <div className="list-row-meta">
+                                    System stock: <strong className="num">{stock.quantity}</strong>
+                                </div>
                             </div>
+
+                            <div className="field" style={{ maxWidth: 220, marginTop: 10, marginBottom: 0 }}>
+                                <label htmlFor={`actual-${stock._id}`}>Actual count</label>
+                                <input
+                                    id={`actual-${stock._id}`}
+                                    type="number"
+                                    min="0"
+                                    placeholder={String(stock.quantity)}
+                                    value={actualCounts[stock._id] || ''}
+                                    onChange={(e) => setActualCounts({ ...actualCounts, [stock._id]: e.target.value })}
+                                />
+                            </div>
+
+                            {(isConsistent || isInconsistent) && (
+                                <div className="list-row-actions">
+                                    {isConsistent && <span className="badge badge-ok">Consistent</span>}
+                                    {isInconsistent && (
+                                        <>
+                                            <span className="badge badge-danger">Inconsistent</span>
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary btn-sm"
+                                                onClick={() => handleSelectStock(stock)}
+                                            >
+                                                Request adjustment
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
                         </div>
-                    ))}
-                </div>
+                    );
+                })
             )}
-        </div>
+        </section>
     );
 
-    // Staff submitted requests view
-    const StaffRequestsView = () => (
-        <div style={{ marginTop: '24px' }}>
-            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '14px', color: '#888' }}>My Submitted Requests</p>
+    // Staff: own submitted requests
+    const myRequests = (
+        <section className="panel">
+            <div className="panel-head">
+                <h2>My submitted requests</h2>
+            </div>
+
             {adjustments.length === 0 ? (
-                <div style={{
-                    backgroundColor: 'white', borderRadius: '16px',
-                    padding: '20px', textAlign: 'center', color: '#888',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                }}>No requests submitted yet</div>
+                <p className="empty">No requests submitted yet</p>
             ) : (
                 adjustments.map((adj) => (
-                    <div key={adj._id} style={{
-                        backgroundColor: 'white', borderRadius: '16px',
-                        padding: '16px', marginBottom: '12px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        borderLeft: `4px solid ${adj.status === 'approved' ? '#52B788' : adj.status === 'rejected' ? '#FF6B6B' : '#FF9F1C'}`,
-                    }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <div key={adj._id} className="list-row">
+                        <div className="list-row-top">
                             <div>
-                                <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>
-                                    {adj.stock?.sku} — {adj.stock?.name}
-                                </p>
-                                <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                    {adj.current_qty} → {adj.actual_qty}
-                                </p>
-                                <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                    Reason: {adj.reason}
-                                </p>
-                                <p style={{ margin: 0, fontSize: '12px', color: '#aaa' }}>
-                                    {new Date(adj.createdAt).toLocaleDateString()}
-                                </p>
+                                <div className="list-row-title">{adj.stock?.sku}</div>
+                                <div className="list-row-meta">{adj.stock?.name}</div>
                             </div>
-                            <span style={{
-                                color: adj.status === 'approved' ? '#52B788' : adj.status === 'rejected' ? '#FF6B6B' : '#FF9F1C',
-                                fontWeight: 'bold', fontSize: '13px',
-                                backgroundColor: adj.status === 'approved' ? '#E5F5E5' : adj.status === 'rejected' ? '#FFE5E5' : '#FFF0E0',
-                                padding: '4px 10px', borderRadius: '20px', height: 'fit-content',
-                            }}>
-                                {adj.status?.charAt(0).toUpperCase() + adj.status?.slice(1)}
-                            </span>
+                            <StatusBadge status={adj.status} />
                         </div>
+                        <div className="list-row-meta">Current: {adj.current_qty}, proposed: {adj.actual_qty}</div>
+                        <div className="list-row-meta">Reason: {adj.reason}</div>
+                        <div className="list-row-meta">{new Date(adj.createdAt).toLocaleDateString()}</div>
                     </div>
                 ))
             )}
-        </div>
+        </section>
     );
 
-    // 手机版
-    if (isMobile) {
-        return (
-            <div style={{
-                minHeight: '100vh', backgroundColor: '#ECBC76',
-                display: 'flex', justifyContent: 'center',
-                alignItems: 'flex-start', padding: '20px 0',
-            }}>
-                <div style={{
-                    width: '390px', backgroundColor: '#f5f5f5',
-                    minHeight: 'calc(100vh - 40px)', borderRadius: '40px',
-                    overflow: 'hidden', boxShadow: '0 0 30px rgba(0,0,0,0.2)',
-                    display: 'flex', flexDirection: 'column',
-                }}>
-                    <div style={{
-                        backgroundColor: 'white', padding: '16px 20px',
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    }}>
-                        <span style={{ color: '#ECBC76', fontWeight: 'bold', fontSize: '20px' }}>WIMS</span>
-                        <span onClick={handleLogout} style={{ fontSize: '20px', cursor: 'pointer' }}>☰</span>
-                    </div>
-
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px' }}>
-                        {error && <p style={{ color: 'red', fontSize: '14px' }}>{error}</p>}
-                        {success && <p style={{ color: 'green', fontSize: '14px' }}>{success}</p>}
-
-                        {selectedStock ? (
-                            <SubmitAdjustmentForm
-                                selectedStock={selectedStock}
-                                formData={formData}
-                                setFormData={setFormData}
-                                handleSubmit={handleSubmitAdjustment}
-                                onBack={() => { setSelectedStock(null); setError(''); setSuccess(''); }}
-                                error={error}
-                                success={success}
-                            />
-                        ) : user?.role === 'staff' ? (
-                            <>
-                                <StockCountView />
-                                <StaffRequestsView />
-                            </>
-                        ) : (
-                            <AdminAdjustmentsView />
-                        )}
-                    </div>
-
-                    <MobileBottomNav navigate={navigate} user={user} />
-                </div>
+    // Admin: pending requests to approve or reject
+    const pendingList = (
+        <section className="panel">
+            <div className="panel-head">
+                <h2>Pending requests</h2>
             </div>
-        );
-    }
 
-    // desktop
-    return (
-        <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
-            <DesktopSidebar navigate={navigate} handleLogout={handleLogout} user={user} activePath='/adjustments'/>
-            <div style={{ marginLeft: '240px', flex: 1, padding: '30px' }}>
-                <h1 style={{ margin: '0 0 24px', fontSize: '28px', fontWeight: 'bold' }}>
-                    {user?.role === 'admin' ? 'Adjustment Requests' : 'Stock Adjustment'}
-                </h1>
+            {pendingAdjustments.length === 0 ? (
+                <p className="empty">No pending adjustment requests</p>
+            ) : (
+                pendingAdjustments.map((adj) => {
+                    const difference = adj.actual_qty - adj.current_qty;
 
-                {error && <p style={{ color: 'red' }}>{error}</p>}
-                {success && <p style={{ color: 'green' }}>{success}</p>}
-
-                {user?.role === 'staff' ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-                        {/* Left: Stock Count */}
-                        <div>
-                            {selectedStock ? (
-                                <SubmitAdjustmentForm
-                                    selectedStock={selectedStock}
-                                    formData={formData}
-                                    setFormData={setFormData}
-                                    handleSubmit={handleSubmitAdjustment}
-                                    onBack={() => { setSelectedStock(null); setError(''); setSuccess(''); }}
-                                    error={error}
-                                    success={success}
-                                />
-                            ) : (
-                                <div style={{
-                                    backgroundColor: 'white', borderRadius: '16px',
-                                    padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                                }}>
-                                    <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 'bold' }}>Stock Count</h2>
-                                    <div style={{
-                                        backgroundColor: '#f5f5f5', borderRadius: '20px',
-                                        padding: '10px 16px', display: 'flex',
-                                        alignItems: 'center', gap: '8px', marginBottom: '16px',
-                                    }}>
-                                        <span style={{ color: '#aaa' }}>🔍</span>
-                                        <input
-                                            placeholder="Search by Product ID or Name"
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                            style={{ border: 'none', outline: 'none', width: '100%', fontSize: '14px', color: '#888', backgroundColor: 'transparent' }}
-                                        />
-                                    </div>
-                                    {filteredStocks.map((stock) => {
-                                        const actual = actualCounts[stock._id];
-                                        const isConsistent = actual !== undefined && Number(actual) === stock.quantity;
-                                        const isInconsistent = actual !== undefined && Number(actual) !== stock.quantity;
-
-                                        return (
-                                            <div key={stock._id} style={{
-                                                padding: '16px', border: '1px solid #eee',
-                                                borderRadius: '12px', marginBottom: '12px',
-                                            }}>
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                                    <div>
-                                                        <p style={{ margin: '0 0 2px', fontWeight: 'bold', fontSize: '14px' }}>{stock.sku}</p>
-                                                        <p style={{ margin: 0, fontSize: '13px', color: '#666' }}>{stock.name}</p>
-                                                    </div>
-                                                    <div style={{ textAlign: 'right' }}>
-                                                        <p style={{ margin: '0 0 2px', fontSize: '12px', color: '#888' }}>System Stock:</p>
-                                                        <p style={{ margin: 0, fontWeight: 'bold' }}>{stock.quantity}</p>
-                                                    </div>
-                                                </div>
-
-                                                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                                                    <div style={{ flex: 1 }}>
-                                                        <label style={{ ...labelStyle, fontSize: '12px' }}>Actual Count</label>
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            placeholder={String(stock.quantity)}
-                                                            value={actualCounts[stock._id] || ''}
-                                                            onChange={(e) => setActualCounts({ ...actualCounts, [stock._id]: e.target.value })}
-                                                            style={{
-                                                                ...inputStyle,
-                                                                border: isInconsistent ? '1.5px solid #FF6B6B' : isConsistent ? '1.5px solid #52B788' : '1.5px solid #ECBC76',
-                                                            }}
-                                                        />
-                                                    </div>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '20px' }}>
-                                                        {isConsistent && (
-                                                            <span style={{
-                                                                backgroundColor: '#E5F5E5', color: '#52B788',
-                                                                padding: '6px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: 'bold',
-                                                            }}>Consistent ✓</span>
-                                                        )}
-                                                        {isInconsistent && (
-                                                            <>
-                                                                <span style={{
-                                                                    backgroundColor: '#FFE5E5', color: '#FF6B6B',
-                                                                    padding: '6px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: 'bold',
-                                                                }}>✗ Inconsistent</span>
-                                                                <div
-                                                                    onClick={() => handleSelectStock(stock)}
-                                                                    style={{
-                                                                        width: '32px', height: '32px', borderRadius: '50%',
-                                                                        backgroundColor: '#222', display: 'flex', alignItems: 'center',
-                                                                        justifyContent: 'center', color: 'white', fontSize: '16px', cursor: 'pointer',
-                                                                    }}>→</div>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
+                    return (
+                        <div key={adj._id} className="list-row">
+                            <div className="list-row-top">
+                                <div>
+                                    <div className="list-row-title">{adj.stock?.sku}</div>
+                                    <div className="list-row-meta">{adj.stock?.name}</div>
                                 </div>
-                            )}
-                        </div>
-
-                        {/* Right: My Requests */}
-                        <div>
-                            <div style={{
-                                backgroundColor: 'white', borderRadius: '16px',
-                                padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                            }}>
-                                <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 'bold' }}>My Submitted Requests</h2>
-                                {adjustments.length === 0 ? (
-                                    <p style={{ color: '#888', textAlign: 'center', padding: '20px 0' }}>No requests submitted yet</p>
-                                ) : (
-                                    adjustments.map((adj) => (
-                                        <div key={adj._id} style={{
-                                            padding: '16px', border: '1px solid #eee',
-                                            borderRadius: '12px', marginBottom: '12px',
-                                            borderLeft: `4px solid ${adj.status === 'approved' ? '#52B788' : adj.status === 'rejected' ? '#FF6B6B' : '#FF9F1C'}`,
-                                        }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                                <div>
-                                                    <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>
-                                                        {adj.stock?.sku} — {adj.stock?.name}
-                                                    </p>
-                                                    <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                                        {adj.current_qty} → {adj.actual_qty}
-                                                    </p>
-                                                    <p style={{ margin: 0, fontSize: '12px', color: '#aaa' }}>
-                                                        {new Date(adj.createdAt).toLocaleDateString()}
-                                                    </p>
-                                                </div>
-                                                <span style={{
-                                                    color: adj.status === 'approved' ? '#52B788' : adj.status === 'rejected' ? '#FF6B6B' : '#FF9F1C',
-                                                    fontWeight: 'bold', fontSize: '13px',
-                                                    backgroundColor: adj.status === 'approved' ? '#E5F5E5' : adj.status === 'rejected' ? '#FFE5E5' : '#FFF0E0',
-                                                    padding: '4px 10px', borderRadius: '20px', height: 'fit-content',
-                                                }}>
-                                                    {adj.status?.charAt(0).toUpperCase() + adj.status?.slice(1)}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))
-                                )}
+                                <StatusBadge status={adj.status} />
                             </div>
+                            <div className="list-row-meta">
+                                Requested by: <strong>{adj.requestedBy?.name}</strong>
+                            </div>
+                            <div className="list-row-meta">
+                                Current: <strong className="num">{adj.current_qty}</strong>,
+                                proposed: <strong className="num">{adj.actual_qty}</strong>,
+                                difference: <strong className="num">{signed(difference)}</strong>
+                            </div>
+                            <div className="list-row-meta">Reason: {adj.reason}</div>
+
+                            {rejectingId !== adj._id ? (
+                                <div className="list-row-actions">
+                                    <button type="button" className="btn btn-sm" onClick={() => handleApprove(adj._id)}>
+                                        Approve
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-danger btn-sm"
+                                        onClick={() => { setRejectingId(adj._id); setRejectReason(''); }}
+                                    >
+                                        Reject
+                                    </button>
+                                </div>
+                            ) : (
+                                <RejectForm
+                                    rejectReason={rejectReason}
+                                    setRejectReason={setRejectReason}
+                                    onConfirm={() => handleReject(adj._id)}
+                                    onCancel={() => { setRejectingId(null); setRejectReason(''); }}
+                                />
+                            )}
                         </div>
+                    );
+                })
+            )}
+        </section>
+    );
+
+    // Admin: decided requests
+    const historyList = (
+        <section className="panel">
+            <div className="panel-head">
+                <h2>History</h2>
+            </div>
+
+            {historyAdjustments.length === 0 ? (
+                <p className="empty">No history yet</p>
+            ) : (
+                historyAdjustments.map((adj) => (
+                    <div key={adj._id} className="list-row">
+                        <div className="list-row-top">
+                            <div>
+                                <div className="list-row-title">{adj.stock?.sku}</div>
+                                <div className="list-row-meta">{adj.stock?.name}</div>
+                            </div>
+                            <StatusBadge status={adj.status} />
+                        </div>
+                        <div className="list-row-meta">Current: {adj.current_qty}, proposed: {adj.actual_qty}</div>
+                        <div className="list-row-meta">{new Date(adj.createdAt).toLocaleDateString()}</div>
                     </div>
-                ) : (
-                    // Admin view
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-                        {/* Left: Pending */}
-                        <div style={{
-                            backgroundColor: 'white', borderRadius: '16px',
-                            padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        }}>
-                            <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 'bold' }}>
-                                Approve Adjustment Request
-                            </h2>
-                            <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: '14px', color: '#888' }}>
-                                Pending Request List
-                            </p>
+                ))
+            )}
+        </section>
+    );
 
-                            {pendingAdjustments.length === 0 ? (
-                                <p style={{ color: '#888', textAlign: 'center', padding: '20px 0' }}>No pending requests</p>
-                            ) : (
-                                pendingAdjustments.map((adj) => (
-                                    <div key={adj._id} style={{
-                                        padding: '16px', border: '1px solid #eee',
-                                        borderRadius: '12px', marginBottom: '12px',
-                                        borderLeft: '4px solid #FF9F1C',
-                                    }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                            <div>
-                                                <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>
-                                                    {adj.stock?.sku} — {adj.stock?.name}
-                                                </p>
-                                                <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                                    Requested by: <strong>{adj.requestedBy?.name}</strong>
-                                                </p>
-                                                <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                                    Current: <strong>{adj.current_qty}</strong> → Proposed: <strong>{adj.actual_qty}</strong>
-                                                </p>
-                                            </div>
-                                            <span style={{
-                                                color: '#FF9F1C', fontWeight: 'bold', fontSize: '12px',
-                                                backgroundColor: '#FFF0E0', padding: '4px 8px',
-                                                borderRadius: '20px', height: 'fit-content',
-                                            }}>Pending</span>
-                                        </div>
-                                        <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#666' }}>
-                                            Reason: {adj.reason}
-                                        </p>
+    return (
+        <AppShell activePath="/adjustments">
+            <div className="page-head">
+                <div>
+                    <h1>{user?.role === 'admin' ? 'Adjustment requests' : 'Stock adjustment'}</h1>
+                    <p>
+                        {user?.role === 'staff'
+                            ? 'Count stock and request changes where the count differs from the system.'
+                            : 'Approve or reject stock adjustment requests from staff.'}
+                    </p>
+                </div>
 
-                                        {rejectingId !== adj._id ? (
-                                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                                <button onClick={() => handleApprove(adj._id)} style={{
-                                                    flex: 1, padding: '8px', backgroundColor: '#52B788', color: 'white',
-                                                    border: 'none', borderRadius: '8px', cursor: 'pointer',
-                                                    fontWeight: 'bold', fontSize: '13px',
-                                                }}>Approve</button>
-                                                <span style={{ color: '#888', fontSize: '12px' }}>or</span>
-                                                <button onClick={() => { setRejectingId(adj._id); setRejectReason(''); }} style={{
-                                                    flex: 1, padding: '8px', backgroundColor: '#ECBC76', color: 'white',
-                                                    border: 'none', borderRadius: '8px', cursor: 'pointer',
-                                                    fontWeight: 'bold', fontSize: '13px',
-                                                }}>Reject</button>
-                                            </div>
-                                        ) : (
-                                            <RejectForm
-                                                rejectReason={rejectReason}
-                                                setRejectReason={setRejectReason}
-                                                onConfirm={() => handleReject(adj._id)}
-                                                onCancel={() => { setRejectingId(null); setRejectReason(''); }}
-                                            />
-                                        )}
-                                    </div>
-                                ))
-                            )}
-                        </div>
-
-                        {/* Right: History */}
-                        <div style={{
-                            backgroundColor: 'white', borderRadius: '16px',
-                            padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        }}>
-                            <h2 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 'bold' }}>History</h2>
-                            {adjustments.filter(a => a.status !== 'pending').length === 0 ? (
-                                <p style={{ color: '#888', textAlign: 'center', padding: '20px 0' }}>No history yet</p>
-                            ) : (
-                                adjustments.filter(a => a.status !== 'pending').map((adj) => (
-                                    <div key={adj._id} style={{
-                                        padding: '16px', border: '1px solid #eee',
-                                        borderRadius: '12px', marginBottom: '12px',
-                                        borderLeft: `4px solid ${adj.status === 'approved' ? '#52B788' : '#FF6B6B'}`,
-                                    }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                            <div>
-                                                <p style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>
-                                                    {adj.stock?.sku} — {adj.stock?.name}
-                                                </p>
-                                                <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#666' }}>
-                                                    {adj.current_qty} → {adj.actual_qty}
-                                                </p>
-                                                <p style={{ margin: 0, fontSize: '12px', color: '#aaa' }}>
-                                                    {new Date(adj.createdAt).toLocaleDateString()}
-                                                </p>
-                                            </div>
-                                            <span style={{
-                                                color: adj.status === 'approved' ? '#52B788' : '#FF6B6B',
-                                                fontWeight: 'bold', fontSize: '12px',
-                                                backgroundColor: adj.status === 'approved' ? '#E5F5E5' : '#FFE5E5',
-                                                padding: '4px 8px', borderRadius: '20px', height: 'fit-content',
-                                            }}>
-                                                {adj.status?.charAt(0).toUpperCase() + adj.status?.slice(1)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
+                {user?.role === 'staff' && !selectedStock && (
+                    <div className="toolbar">
+                        <div className="search">
+                            <Search size={16} aria-hidden="true" />
+                            <input
+                                placeholder="Search by product ID or name"
+                                aria-label="Search stock"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                         </div>
                     </div>
                 )}
             </div>
-        </div>
+
+            {/* Form-level notices show inside the submit form instead */}
+            {!selectedStock && error && <p className="notice notice-error" role="alert">{error}</p>}
+            {!selectedStock && success && <p className="notice notice-ok" role="status">{success}</p>}
+
+            {user?.role === 'staff' ? (
+                <div style={gridStyle}>
+                    {selectedStock ? (
+                        <SubmitAdjustmentForm
+                            selectedStock={selectedStock}
+                            formData={formData}
+                            setFormData={setFormData}
+                            handleSubmit={handleSubmitAdjustment}
+                            onBack={() => { setSelectedStock(null); setError(''); setSuccess(''); }}
+                            error={error}
+                            success={success}
+                        />
+                    ) : stockCount}
+                    {myRequests}
+                </div>
+            ) : (
+                <div style={gridStyle}>
+                    {pendingList}
+                    {historyList}
+                </div>
+            )}
+        </AppShell>
     );
 }
 

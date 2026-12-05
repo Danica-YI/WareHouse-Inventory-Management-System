@@ -308,11 +308,18 @@ button, input, select, textarea { font-family: inherit; }
 .table-wrap { overflow-x: auto; }
 .table td.actions { text-align: right; white-space: nowrap; }
 .table td.actions .btn + .btn { margin-left: 6px; }
+.table td.actions .toolbar { flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
 .table tbody tr:hover { background: #fafbfc; }
 
 /* mobile list rows inside one panel */
 .list-row { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
 .list-row:last-child { border-bottom: 0; }
+button.list-row {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  background: none; color: inherit; font: inherit;
+  border: 0; border-bottom: 1px solid var(--line-soft);
+}
+button.list-row:hover { background: #fafbfc; }
 .list-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .list-row-title { font-weight: 500; }
 .list-row-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }

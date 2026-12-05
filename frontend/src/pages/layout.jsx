@@ -130,8 +130,9 @@ const badgeTone = {
     ignored: '', inactive: '',
 };
 
-export const StatusBadge = ({ status, children }) => {
-    const tone = badgeTone[String(status).toLowerCase()];
+// tone overrides the default mapping, e.g. an *active* alert is bad, not good
+export const StatusBadge = ({ status, children, tone: toneOverride }) => {
+    const tone = toneOverride ?? badgeTone[String(status).toLowerCase()];
     const label = children ?? String(status || '').replace(/_/g, ' ');
     return <span className={`badge${tone ? ` badge-${tone}` : ''}`}>{label.charAt(0).toUpperCase() + label.slice(1)}</span>;
 };
