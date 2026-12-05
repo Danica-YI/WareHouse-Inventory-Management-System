@@ -370,6 +370,9 @@ button, input, select, textarea { font-family: inherit; }
 .field textarea { min-height: 84px; padding: 8px 10px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .field input[readonly] { background: var(--page); color: var(--muted); }
+/* compact control inside a table row, same height as .btn-sm */
+.field-sm { display: inline-block; width: 96px; margin: 0; }
+.field-sm select, .field-sm input { height: 28px; padding: 0 6px; font-size: 14px; }
 .field .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
 .notice { padding: 10px 12px; margin-bottom: 16px; border-left: 4px solid currentColor; font-size: 14px; background: var(--surface); }

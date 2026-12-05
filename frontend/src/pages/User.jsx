@@ -99,7 +99,7 @@ function Users() {
                                         {u._id === user?.id ? (
                                             <span className="muted">You</span>
                                         ) : (
-                                            <div className="field" style={{ margin: 0, display: 'inline-block', width: 140 }}>
+                                            <div className="field field-sm">
                                                 <select
                                                     aria-label={`Role for ${u.name}`}
                                                     value={u.role}
