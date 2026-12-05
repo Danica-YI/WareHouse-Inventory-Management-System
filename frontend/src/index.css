@@ -313,8 +313,6 @@ button, input, select, textarea { font-family: inherit; }
 .table td.actions .btn-danger:hover { border-color: var(--danger); }
 .table td.actions .toolbar { flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
 
-/* low stock row: hazard edge on the left */
-.table tr.is-low td:first-child { box-shadow: inset 5px 0 0 var(--safety); padding-left: 14px; }
 .qty-low { font-weight: 700; color: var(--ink); }
 
 /* SKU printed like a bin label */
