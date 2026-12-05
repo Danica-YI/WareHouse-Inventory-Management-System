@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -226,7 +226,7 @@ const OrderDetail = ({ order, onBack, onUpdateStatus, onAddTracking, user }) => 
     );
 };
 
-const CreateOrderForm = ({ formData, setFormData, suppliers, stocks, handleSubmit, handleSave, setShowCreateForm, resetForm, error }) => {
+const CreateOrderForm = ({ formData, setFormData, suppliers, stocks, handleSubmit, handleSave, setShowCreateForm, resetForm, error, notice }) => {
     const addItem = () => {
         setFormData({ ...formData, items: [...formData.items, { stockId: '', quantity: '', unitPrice: '' }] });
     };
@@ -266,6 +266,8 @@ const CreateOrderForm = ({ formData, setFormData, suppliers, stocks, handleSubmi
                     </button>
                 </div>
             </div>
+
+            {notice && <p className="notice notice-ok">{notice}</p>}
 
             <section className="panel section">
                 <div className="panel-body">
@@ -358,6 +360,7 @@ const CreateOrderForm = ({ formData, setFormData, suppliers, stocks, handleSubmi
 function Orders() {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const [searchParams] = useSearchParams();
     const isMobile = useIsMobile();
     const [orders, setOrders] = useState([]);
@@ -368,10 +371,28 @@ function Orders() {
     const [searchTerm, setSearchTerm] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    // set when the form was opened from a low stock alert's Reorder button
+    const [reorder, setReorder] = useState(null);
     const [formData, setFormData] = useState({
         orderId: '', supplierId: '',
         items: [{ stockId: '', quantity: '', unitPrice: '' }],
     });
+
+    // Reorder from Alerts: open the create form with that item filled in (needs the stock list for its price)
+    const applyReorderPrefill = (stockList) => {
+        const prefill = location.state?.prefill;
+        if (!prefill?.stockId) return;
+        const stock = stockList.find(s => s._id === prefill.stockId);
+        setFormData({
+            orderId: '', supplierId: '',
+            items: [{ stockId: prefill.stockId, quantity: '', unitPrice: stock?.price ?? (prefill.unitPrice || '') }],
+        });
+        setReorder({ alertId: prefill.alertId, name: stock?.name || prefill.stockName });
+        setSelectedOrder(null);
+        setShowCreateForm(true);
+        // drop the hand-off so a refresh or Back doesn't reopen the form
+        navigate(location.pathname + location.search, { replace: true, state: null });
+    };
 
     const fetchData = async () => {
         try {
@@ -383,6 +404,7 @@ function Orders() {
             setOrders(orderRes.data);
             setSuppliers(supplierRes.data);
             setStocks(stockRes.data);
+            applyReorderPrefill(stockRes.data);
         } catch {
             setError('Failed to fetch data');
         }
@@ -402,6 +424,7 @@ function Orders() {
 
     const resetForm = () => {
         setFormData({ orderId: '', supplierId: '', items: [{ stockId: '', quantity: '', unitPrice: '' }] });
+        setReorder(null);
         setError('');
     };
 
@@ -453,7 +476,16 @@ function Orders() {
                 orderId = data._id;
             }
             await API.put(`/orders/${orderId}/submit`);
-            setSuccess('Order submitted successfully');
+            let message = 'Order submitted successfully';
+            if (reorder?.alertId) {
+                try {
+                    await API.put(`/alerts/${reorder.alertId}/resolve`, { resolution: 'reorder', notes: `Purchase order ${orderId}` });
+                    message = 'Order submitted. The low stock alert is marked as reordered.';
+                } catch {
+                    message = 'Order submitted, but the low stock alert could not be closed. Resolve it on the Alerts page.';
+                }
+            }
+            setSuccess(message);
             setShowCreateForm(false);
             resetForm();
             fetchData();
@@ -546,6 +578,7 @@ function Orders() {
                     setShowCreateForm={setShowCreateForm}
                     resetForm={resetForm}
                     error={error}
+                    notice={reorder ? `Reordering ${reorder.name} from a low stock alert. Choose a supplier and quantity. The alert closes when you submit the order.` : ''}
                 />
             );
         }
