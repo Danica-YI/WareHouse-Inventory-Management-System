@@ -390,6 +390,9 @@ button, input, select, textarea { font-family: inherit; }
 .list-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .list-row-title { font-weight: 600; }
 .list-row-meta { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.list-row-meta a { color: inherit; text-underline-offset: 2px; }
+.list-row-actions .btn-danger { border-color: var(--field); }
+.tag-list { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .list-row-actions { display: flex; gap: 6px; margin-top: 10px; }
 button.list-row {
   display: block; width: 100%; text-align: left; cursor: pointer;
@@ -476,8 +479,11 @@ button.list-row:hover .list-row-title { text-decoration: underline; }
 /* ---------- small screens ---------- */
 
 @media (max-width: 767px) {
+  .page-head { gap: 12px; margin-bottom: 4px; }
   .page-head h1 { font-size: 28px; }
-  .page-head .toolbar { width: 100%; }
+  .page-head .toolbar { width: 100%; flex-wrap: nowrap; }
+  .page-head .toolbar .search { flex: 1; width: auto; }
+  .page-head .toolbar .btn { flex: none; }
   .search { width: 100%; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-last-child(-n + 3) { border-bottom: 1px solid var(--line); }

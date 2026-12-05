@@ -263,13 +263,17 @@ function Suppliers() {
                             <div key={s._id} className="list-row">
                                 <div className="list-row-top">
                                     <span className="list-row-title">{s.name}</span>
+                                    <span className="tag-list">
+                                        {s.categories?.map(c => <span key={c} className="badge">{c}</span>)}
+                                    </span>
                                 </div>
-                                {contactLines(s).map((line, i) => (
-                                    <p key={i} className="list-row-meta">{line}</p>
-                                ))}
-                                {s.categories?.length > 0 && (
-                                    <p className="list-row-meta">Categories: {s.categories.join(', ')}</p>
-                                )}
+                                <p className="list-row-meta">
+                                    {s.contactPerson}
+                                    {s.contactPerson && s.phone && ', '}
+                                    {s.phone && <a href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a>}
+                                </p>
+                                {s.contactEmail && <p className="list-row-meta"><a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a></p>}
+                                {s.address && <p className="list-row-meta">{s.address}</p>}
                                 <div className="list-row-actions">
                                     <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEdit(s)}>Edit</button>
                                     <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(s._id)}>Delete</button>
